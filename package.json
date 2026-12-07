@@ -1,0 +1,25 @@
+{
+  "name": "ritmo",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "prestart": "node scripts/build-firebase.js",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test tests/*.test.js",
+    "precheck": "node scripts/build-firebase.js",
+    "check": "node scripts/check.js",
+    "build:pages": "node --env-file-if-exists=.env scripts/build-pages.js"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.13.6"
+  },
+  "dependencies": {
+    "better-auth": "1.7.29",
+    "esbuild": "0.28.2",
+    "firebase": "13.4.0"
+  }
+}

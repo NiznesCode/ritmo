@@ -1,0 +1,8 @@
+node_modules/
+.env
+data/
+dist/
+test-results/
+*.log
+/web/firebase-client.js
+/.firebase/

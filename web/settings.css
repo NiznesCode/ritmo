@@ -1,0 +1,161 @@
+:root {
+  --ritmo-accent: #08766c;
+  --ritmo-text: #115e59;
+  --ritmo-soft: #ccfbf1;
+  --ritmo-tint: #f0fdfa;
+  --ritmo-ring: #0f9488;
+}
+:root[data-theme="oceano"] {
+  --ritmo-accent: #2456a7;
+  --ritmo-text: #1d478a;
+  --ritmo-soft: #dbeafe;
+  --ritmo-tint: #eff6ff;
+  --ritmo-ring: #3566be;
+}
+:root[data-theme="ciruela"] {
+  --ritmo-accent: #853864;
+  --ritmo-text: #702c53;
+  --ritmo-soft: #f8ddec;
+  --ritmo-tint: #fff2f8;
+  --ritmo-ring: #a7487e;
+}
+
+button { background-color: var(--ritmo-accent); }
+.quiet { background-color: transparent; color: var(--ritmo-text); }
+.tabs button[aria-selected=true], .segmented button[aria-pressed=true] { color: var(--ritmo-text); }
+.secondary, .badge { background-color: var(--ritmo-soft); color: var(--ritmo-text); }
+.danger { color: #be123c; }
+input:focus, select:focus, button:focus-visible { outline-color: var(--ritmo-accent); }
+.ring .progress { stroke: var(--ritmo-ring); }
+.exercise-item.active, li.active { border-color: var(--ritmo-ring); background: var(--ritmo-tint); }
+
+#open-settings { margin-left: auto; }
+.dialog-heading { margin-bottom: 16px; }
+.dialog-heading h2 { margin: 0; }
+#settings-dialog section + section { margin-top: 20px; }
+#settings-dialog h3 { margin: 0 0 8px; }
+.sound-option { display: flex; align-items: center; gap: 6px; padding: 8px 0; }
+.sound-option div { flex: 1; min-width: 0; font-size: 14px; }
+.sound-option small { display: block; color: #475569; overflow-wrap: anywhere; }
+.sound-option button { font-size: 13px; padding-inline: 8px; }
+.theme-preview { display: flex; gap: 8px; margin-top: 12px; }
+.theme-preview span { width: 34px; height: 24px; border: 1px solid var(--ritmo-ring); border-radius: 7px; background: var(--ritmo-accent); }
+.theme-preview span:nth-child(2) { background: var(--ritmo-soft); }
+.theme-preview span:nth-child(3) { background: var(--ritmo-tint); }
+#alarm-form fieldset { min-width: 0; margin: 16px 0; border: 1px solid #cbd5e1; border-radius: 13px; }
+#alarm-form fieldset p { margin: 4px 0 0; }
+.alarm-days { display: flex; flex-wrap: wrap; gap: 4px; }
+.alarm-days label { display: grid; justify-items: center; align-content: center; min-width: 44px; min-height: 56px; margin: 0; gap: 4px; }
+.alarm-days input { width: 18px; min-height: 18px; margin: 0; accent-color: var(--ritmo-accent); }
+#sound-status:empty, #alarm-status:empty { display: none; }
+
+.session-actions { margin-bottom: 10px; }
+.timer-option { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 14px; }
+.timer-option input { width: 20px; min-height: 20px; margin: 0; accent-color: var(--ritmo-accent); }
+.clock .countdown { color: var(--ritmo-text); }
+.clock .next-exercise { margin: 0 0 14px; color: var(--ritmo-text); font-size: 17px; font-weight: 700; }
+.exercise-item .set-entry { flex-wrap: wrap; align-items: end; justify-content: flex-start; }
+.set-entry label { margin-bottom: 0; }
+.set-entry input { margin-top: 4px; }
+#history-list small { white-space: pre-line; }
+
+#language-title label { margin: 0; color: inherit; font-size: inherit; }
+#studio-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--ritmo-soft);
+  color: var(--ritmo-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+#studio-link:focus-visible { outline: 2px solid var(--ritmo-accent); outline-offset: 2px; }
+
+[hidden] { display: none !important; }
+
+.gym-workout { position: relative; padding: 11px 13px; }
+.gym-workout > label { margin: 0 0 5px; }
+.gym-workout-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px; align-items: center; }
+.gym-workout-row select { min-width: 0; min-height: 44px; margin: 0; text-overflow: ellipsis; }
+.gym-icon {
+  display: inline-grid; place-items: center; flex: none; width: 44px; min-height: 44px;
+  padding: 0; border: 1px solid #cbd5e1; border-radius: 12px;
+  background: #fff; color: #334155; font-size: 24px; line-height: 1; font-weight: 700;
+}
+.gym-icon span { font-size: 24px; }
+.gym-icon:disabled { opacity: .34; }
+.gym-icon:focus-visible, .gym-menu summary:focus-visible { outline: 2px solid var(--ritmo-accent); outline-offset: 2px; }
+#gym-stats-open, .gym-edit-icon { background: var(--ritmo-soft); color: var(--ritmo-text); }
+.gym-remove-icon { background: #fff1f2; color: #9f1239; border-color: #fecdd3; }
+.gym-menu summary { list-style: none; cursor: pointer; }
+.gym-menu summary::-webkit-details-marker { display: none; }
+.gym-menu-panel {
+  position: absolute; z-index: 1; top: calc(100% - 5px); right: 13px;
+  width: min(230px, calc(100% - 26px)); padding: 4px;
+  border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; box-shadow: 0 8px 22px #0f172a24;
+}
+.gym-menu-panel button { display: block; width: 100%; text-align: start; font-size: 14px; }
+#gym-workout-view > .card:last-child { padding-inline: 12px; }
+#gym-exercises .exercise-item { padding: 9px; }
+.gym-item-header { display: flex; align-items: center; gap: 4px; }
+.gym-select-exercise {
+  display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0;
+  background: transparent; color: #0f172a; padding: 4px 0 4px 2px; text-align: start;
+}
+.gym-select-exercise strong { overflow-wrap: anywhere; }
+.gym-radio {
+  display: grid; place-items: center; flex: none; width: 20px; height: 20px;
+  border: 2px solid #64748b; border-radius: 50%; background: #fff;
+}
+.gym-select-exercise[aria-pressed="true"] .gym-radio { border-color: var(--ritmo-accent); }
+.gym-select-exercise[aria-pressed="true"] .gym-radio::after {
+  content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ritmo-accent);
+}
+.gym-item-actions { display: flex; gap: 4px; }
+.gym-item-actions .gym-icon { width: 40px; min-height: 40px; border-radius: 10px; }
+.gym-item-actions .gym-icon span { font-size: 21px; }
+@media (max-width: 380px) {
+  .gym-item-actions { gap: 2px; }
+  .gym-item-actions .gym-icon { width: 38px; }
+  .gym-select-exercise { gap: 5px; }
+}
+#gym-set-form { margin-top: 10px; }
+#gym-set-form input, .gym-dates input { width: 100%; min-width: 0; }
+.gym-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gym-rest {
+  position: fixed; z-index: 2; bottom: env(safe-area-inset-bottom, 0px); left: 50%;
+  transform: translateX(-50%); width: min(100%, 520px); color: #fff; background: #0f172a;
+  border-radius: 22px 22px 0 0; padding: 12px 14px; box-shadow: 0 -4px 22px #0f172a3d;
+  display: flex; align-items: center; gap: 7px;
+}
+.gym-rest div { flex: 1; min-width: 0; }
+.gym-rest small, .gym-rest strong { display: block; }
+.gym-rest small { color: #cbd5e1; font-size: 12px; font-weight: 700; }
+.gym-rest strong { font-size: clamp(34px, 11vw, 48px); line-height: 1.02; font-variant-numeric: tabular-nums; }
+.gym-rest .countdown { color: #fcd34d; }
+.gym-rest button { flex: none; padding-inline: 10px; font-size: clamp(12px, 3.5vw, 15px); }
+.gym-rest .gym-skip { color: #fff; background: #334155; }
+#gimnasio.has-rest { padding-bottom: 96px; }
+.gym-stats-heading { display: flex; align-items: center; gap: 10px; }
+.gym-stats-heading h2 { margin: 0; }
+.gym-stats-filters { padding-bottom: 9px; }
+.gym-table-scroll { overflow-x: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; }
+.gym-table-scroll table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gym-table-scroll th, .gym-table-scroll td {
+  padding: 10px 9px; border-bottom: 1px solid #e2e8f0; text-align: start; vertical-align: top;
+}
+.gym-table-scroll thead { background: var(--ritmo-soft); color: var(--ritmo-text); }
+.gym-table-scroll tbody tr:last-child > * { border-bottom: 0; }
+.gym-table-scroll td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gym-table-scroll th:first-child { min-width: 112px; overflow-wrap: anywhere; }
+.gym-table-scroll td:nth-child(n+3), .gym-table-scroll th:nth-child(n+3) { text-align: end; }
+.gym-table-scroll summary { cursor: pointer; }
+.gym-table-scroll ol { padding-inline-start: 19px; margin: 8px 0 0; font-weight: 400; }
+
+.gym-set-timer { margin-bottom: 12px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; }
+.gym-set-timer-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.gym-set-timer-top strong { font-size: 31px; line-height: 1; color: var(--ritmo-text); font-variant-numeric: tabular-nums; }
+.gym-set-timer-top select { flex: 1 1 110px; min-width: 0; width: auto; margin: 0; }
+.gym-set-timer-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }

@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {initializeApp} from 'firebase/app';
+import {initializeAuth,connectAuthEmulator,signInWithEmailAndPassword} from 'firebase/auth';
+import {getFirestore,connectFirestoreEmulator,doc,getDoc,setDoc} from 'firebase/firestore/lite';
+import {createRitmoCloud} from '../client/firebase-client.js';
+
+const projectId = 'demo-ritmo';
+const emulator = {auth:'http://127.0.0.1:9099',host:'127.0.0.1',firestorePort:8080};
+const config = {projectId,apiKey:'demo-api-key',authDomain:'localhost'};
+const app = name => createRitmoCloud(config,{appName:name,emulator});
+const first=app('first'), second=app('second');
+const email='ritmo@example.test', password='Ritmo-test-2026';
+const user=await first.register({email,password,alias:'Una persona'});
+assert.equal(user.displayName,'Una persona');
+await assert.rejects(first.read(user.uid));
+await first.verifyEmail();
+const response=await fetch(emulator.auth+'/emulator/v1/projects/'+projectId+'/oobCodes');
+const {oobCodes}=await response.json();
+const url=oobCodes.find(entry=>entry.email===email)?.oobLink;
+assert.ok(url,'The emulator captured the verification email');
+await fetch(url);
+assert.equal((await first.refreshUser()).emailVerified,true);
+const original={workouts:[{id:'one',name:'Rutina piloto',items:[]}],sets:[],sessions:[]};
+await first.save(user.uid,0,original);
+assert.equal((await second.login(email,password)).uid,user.uid);
+assert.deepEqual((await second.read(user.uid)).snapshot,original);
+await assert.rejects(second.save(user.uid,0,original),{status:409});
+await first.logout();
+await assert.rejects(first.read(user.uid));
+
+// Use a direct Firestore client to test server-side authorization independently of the app.
+const other=app('other');
+const outsiderEmail='outside@example.test';
+await other.register({email:outsiderEmail,password,alias:'Otra persona'});
+const thirdApp=initializeApp(config,'raw');
+const auth=initializeAuth(thirdApp,{});
+connectAuthEmulator(auth,emulator.auth,{disableWarnings:true});
+const database=getFirestore(thirdApp);
+connectFirestoreEmulator(database,emulator.host,emulator.firestorePort);
+const stranger=await signInWithEmailAndPassword(auth,outsiderEmail,password);
+const protectedDoc=doc(database,'gymAccounts',user.uid);
+await assert.rejects(getDoc(protectedDoc),{code:'permission-denied'});
+await assert.rejects(setDoc(doc(database,'gymAccounts',stranger.user.uid),{revision:1,payload:'{}'}),{code:'permission-denied'});
+console.log('Firebase: verificación, recuperación de datos entre sesiones, revisiones y aislamiento comprobados.');

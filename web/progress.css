@@ -1,0 +1,27 @@
+.period-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-block:8px; }
+.period-heading strong { text-align:center; font-size:14px; }
+.period-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-block:16px; }
+.period-metrics div { padding:12px 8px; border-radius:12px; background:var(--ritmo-soft,#f0fdfa); text-align:center; }
+.period-metrics strong, .period-metrics small { display:block; }
+.period-metrics strong { font-size:22px; font-variant-numeric:tabular-nums; }
+.period-metrics small { font-size:11px; margin-top:4px; }
+.period-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; list-style:none; padding:0; }
+.period-days li { min-height:53px; padding:5px 2px; text-align:center; border-radius:8px; border:1px solid #e2e8f0; font-size:12px; }
+.period-days li small { display:block; font-size:10px; margin-top:4px; }
+.period-days .recorded { background:var(--ritmo-soft,#f0fdfa); border-color:var(--ritmo-accent,#0d9488); }
+.period-days .weekday { min-height:0; border:0; color:#64748b; font-size:10px; }
+.period-days .blank { visibility:hidden; }
+.connection-actions { display:flex; flex-wrap:wrap; gap:6px; margin-block:8px; }
+#gym-services form { margin-block:12px; }
+#gym-services input[type=email], #gym-access-code { margin-bottom:12px; }
+#gym-services form input { margin-bottom:12px; }
+#gym-account-email { overflow-wrap:anywhere; }
+#welcome-dialog p { line-height:1.55; }
+#gym-account-open { font-size:12px; }
+#gym-sync-status { white-space:pre-line; }
+#gym-sync-conflicts { padding:12px; border:1px solid #cbd5e1; border-radius:12px; }
+#gym-services input[type=checkbox] { width:20px; min-height:20px; }
+#gym-services label.timer-option { display:flex; align-items:center; gap:8px; }
+#gym-period-summary p { line-height:1.55; }
+.install-help { text-align:left; line-height:1.5; }
+[hidden] { display:none !important; }

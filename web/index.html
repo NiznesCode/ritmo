@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="description" content="Temporizadores de concentración, movilidad y entrenamiento.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="ritmo-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="progress.css">
+  <title>Ritmo</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="header"><img src="ritmo-icon.svg" alt="" width="38" height="38"><div><h1>Ritmo</h1><p>Tu tiempo, a tu manera</p></div><button type="button" id="open-settings" class="quiet" aria-haspopup="dialog">Ajustes</button></header>
+    <nav class="tabs" aria-label="Secciones">
+      <button type="button" data-tab="despertar">Despertar</button>
+      <button type="button" data-tab="gimnasio">Gimnasio</button>
+      <button type="button" data-tab="pomodoro">Pomodoro</button>
+    </nav>
+    <section id="pomodoro" class="page" aria-labelledby="pom-title">
+      <div class="intro"><h2 id="pom-title">Concentración</h2><p>Alterna trabajo y descansos a tu ritmo.</p></div>
+      <div class="card fields three"><label>Trabajo (min)<input id="work-min" type="number" min="1" max="180" inputmode="numeric"></label><label>Descanso (min)<input id="break-min" type="number" min="1" max="60" inputmode="numeric"></label><label>Ciclos<input id="cycles" type="number" min="1" max="20" inputmode="numeric"></label></div>
+      <div class="row actions session-actions"><button type="button" class="secondary" id="pom-repeat" hidden>Repetir última sesión</button><button type="button" class="quiet" data-history="pom">Historial</button></div>
+      <div id="pom-clock"></div>
+      <div class="card"><div class="row"><strong id="pom-progress">Ciclo 1 de 4</strong><button class="quiet" id="pom-reset">Reiniciar sesión</button></div><p class="muted">Los cambios de duración se aplican al reiniciar la sesión.</p></div>
+    </section>
+    <section id="despertar" class="page" aria-labelledby="morning-title">
+      <div class="intro"><div class="row"><div><h2 id="morning-title">Despertar</h2><p>Movilidad y estiramientos guiados.</p></div><span class="badge" id="streak">Racha: 0 días</span></div></div>
+      <div class="card"><div class="segmented" role="group" aria-label="Tipo de rutina"><button data-morning="preset">Preparadas</button><button data-morning="custom">Mis rutinas</button></div><div id="preset-settings" class="fields two"><label>Modalidad<select id="morning-mode"><option value="dinamica">Movilidad dinámica</option><option value="estatica">Estiramientos suaves</option></select></label><label>Duración<select id="morning-length"><option value="300">5 minutos</option><option value="600">10 minutos</option></select></label></div><div id="custom-settings" hidden><label>Rutina<select id="custom-select"></select></label><button id="new-routine" class="secondary">Crear rutina</button><button id="edit-routine" class="quiet">Editar</button><button id="delete-routine" class="quiet danger">Eliminar</button></div></div>
+      <div class="row actions session-actions"><button type="button" class="secondary" id="morning-repeat" hidden>Repetir última sesión</button><button type="button" class="quiet" data-history="morning">Historial</button></div>
+      <div id="morning-clock"></div>
+      <div class="card" id="clock-alarm" hidden><h3>Alarma del móvil</h3><p class="muted" id="next-alarm"></p><button type="button" id="open-clock-alarm" class="secondary" aria-haspopup="dialog">Crear alarma en Reloj</button></div>
+      <div class="card"><h3 id="morning-list-title">Ejercicios de hoy</h3><p class="muted" id="morning-total"></p><ol id="morning-list" class="exercise-list"></ol><button id="change-session" class="secondary">Cambiar sesión</button><p class="footnote">Haz los movimientos sin forzar. Detén la sesión si aparece dolor. Las rutinas preparadas requieren revisión profesional antes de distribuirse como guía de ejercicio.</p></div>
+    </section>
+    <section id="gimnasio" class="page" aria-labelledby="gym-title">
+      <aside id="gym-clock" class="gym-rest" aria-label="Descanso entre series" hidden>
+        <div><small>Descanso</small><strong id="gym-rest-time" role="timer">00:00</strong></div>
+        <button id="gym-rest-toggle" class="secondary">Pausar</button>
+        <button id="gym-rest-skip" class="gym-skip">Saltar</button>
+      </aside>
+      <div id="gym-workout-view">
+        <div class="intro row"><h2 id="gym-title">Gimnasio</h2><button type="button" class="quiet" id="gym-account-open">Sincronizar con correo</button></div>
+        <div class="card gym-workout">
+          <label for="gym-select">Entrenamiento</label>
+          <div class="gym-workout-row">
+            <select id="gym-select"></select>
+            <button type="button" id="gym-stats-open" class="gym-icon" aria-label="Estadísticas"><span aria-hidden="true">⊞</span></button>
+            <details id="gym-workout-menu" class="gym-menu">
+              <summary class="gym-icon" aria-label="Acciones del entrenamiento"><span aria-hidden="true">⋯</span></summary>
+              <div class="gym-menu-panel">
+                <button type="button" id="gym-new" class="quiet">Crear entrenamiento</button>
+                <button type="button" id="gym-edit" class="quiet">Editar</button>
+                <button type="button" id="gym-repeat" class="quiet" hidden>Repetir última sesión</button>
+                <button type="button" class="quiet" data-history="gym">Historial</button>
+                <button type="button" id="gym-delete" class="quiet danger">Eliminar</button>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row"><button id="gym-start" class="primary">Iniciar sesión</button></div><h3>Series</h3><p id="gym-progress" class="muted"></p>
+          <div id="gym-exercises" class="exercise-list"></div>
+          <div id="gym-comparison"></div><button id="gym-restart" class="quiet" hidden>Nueva sesión</button>
+        </div>
+      </div>
+      <div id="gym-stats-view" hidden>
+        <div class="intro gym-stats-heading">
+          <button type="button" id="gym-stats-back" class="gym-icon" aria-label="Volver a Gimnasio"><span aria-hidden="true">←</span></button>
+          <h2 id="gym-stats-title" tabindex="-1">Estadísticas</h2>
+        </div>
+        <div class="card gym-stats-filters">
+          <label>Vista<select id="gym-period-mode"><option value="week">Semanal</option><option value="month">Mensual</option><option value="custom">Fechas personalizadas</option></select></label>
+          <div class="period-heading" id="gym-period-navigation">
+            <button type="button" class="quiet" id="gym-period-prev" aria-label="Periodo anterior">←</button>
+            <strong id="gym-period-label"></strong>
+            <button type="button" class="quiet" id="gym-period-next" aria-label="Periodo siguiente">→</button>
+          </div>
+          <button type="button" class="quiet" id="gym-period-today">Ir al periodo actual</button>
+          <label>Ejercicio<select id="gym-stats-exercise"><option value="">Todos</option></select></label>
+          <div class="fields two gym-dates">
+            <label>Desde<input id="gym-stats-from" type="date"></label>
+            <label>Hasta<input id="gym-stats-to" type="date"></label>
+          </div>
+        </div>
+        <div class="card" id="gym-period-summary" aria-live="polite"></div>
+        <div id="gym-stats-results"></div>
+      </div>
+    </section>
+    <footer id="storage-status">Los datos se guardan en este dispositivo.</footer>
+  </main>
+  <dialog id="editor"><form id="editor-form"><div class="row"><h2 id="editor-title">Nueva rutina</h2><button type="button" id="editor-close" class="quiet" aria-label="Cerrar">✕</button></div><label>Nombre<input id="editor-name" maxlength="50" required></label><div id="editor-rows"></div><button type="button" id="add-row" class="secondary">Añadir ejercicio</button><div class="row actions"><button type="button" id="editor-cancel" class="quiet">Cancelar</button><button type="submit">Guardar</button></div></form></dialog>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <form method="dialog"><div class="row dialog-heading"><h2 id="history-title">Historial</h2><button class="quiet" aria-label="Cerrar historial">✕</button></div></form>
+    <p id="history-empty" class="muted">Las sesiones completadas aparecerán aquí.</p>
+    <ul id="history-list" class="exercise-list"></ul>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog">
+      <div class="row dialog-heading"><h2 id="settings-title">Ajustes</h2><button class="quiet" aria-label="Cerrar ajustes">✕</button></div>
+    </form>
+    <section aria-labelledby="language-title">
+      <h3 id="language-title"><label for="language-select">Idioma</label></h3>
+      <select id="language-select">
+        <option value="es-ES" lang="es-ES">Español (España)</option>
+        <option value="en" lang="en">English</option>
+        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+        <option value="ko-KR" lang="ko-KR">한국어</option>
+      </select>
+    </section>
+    <section aria-labelledby="sound-title" id="sound-settings" hidden>
+      <h3 id="sound-title">Sonidos</h3>
+      <div class="sound-option" data-sound="Pomodoro"><div><strong>Pomodoro</strong><small></small></div><button type="button" class="quiet" data-preview aria-label="Escuchar el tono de Pomodoro">Escuchar</button><button type="button" class="secondary" data-pick aria-label="Cambiar el tono de Pomodoro">Cambiar</button></div>
+      <div class="sound-option" data-sound="Despertar"><div><strong>Despertar</strong><small></small></div><button type="button" class="quiet" data-preview aria-label="Escuchar el tono de Despertar">Escuchar</button><button type="button" class="secondary" data-pick aria-label="Cambiar el tono de Despertar">Cambiar</button></div>
+      <div class="sound-option" data-sound="Gimnasio"><div><strong>Gimnasio</strong><small></small></div><button type="button" class="quiet" data-preview aria-label="Escuchar el tono de Gimnasio">Escuchar</button><button type="button" class="secondary" data-pick aria-label="Cambiar el tono de Gimnasio">Cambiar</button></div>
+      <div id="exact-alerts" hidden>
+        <p class="muted">Android puede retrasar los avisos con la pantalla bloqueada. Permite los avisos exactos para que suenen a tiempo.</p>
+        <button type="button" id="allow-exact-alerts" class="secondary">Permitir avisos exactos</button>
+      </div>
+      <p class="muted" role="status" id="sound-status"></p>
+    </section>
+    <section aria-labelledby="timer-preferences-title">
+      <h3 id="timer-preferences-title">Temporizadores</h3>
+      <label class="timer-option"><input type="checkbox" id="auto-pom">Encadenar concentración y descansos</label>
+      <label class="timer-option"><input type="checkbox" id="auto-morning">Avanzar automáticamente en Despertar</label>
+      <label class="timer-option"><input type="checkbox" id="exercise-countdown">Destacar los últimos tres segundos</label>
+      <label class="timer-option"><input type="checkbox" id="timer-vibration">Vibrar al terminar un intervalo</label>
+    </section>
+    <section aria-labelledby="appearance-title">
+      <h3 id="appearance-title">Apariencia</h3>
+      <label for="theme-select">Paleta</label>
+      <select id="theme-select"><option value="menta">Menta</option><option value="oceano">Océano</option><option value="ciruela">Ciruela</option></select>
+      <div class="theme-preview" aria-label="Vista previa de la paleta"><span></span><span></span><span></span></div>
+    </section>
+    <section aria-labelledby="about-title">
+      <h3 id="about-title">Acerca de Ritmo</h3>
+      <p id="app-version-row" hidden><span>Versión</span> <output id="app-version"></output></p>
+      <p>Hecho por Friends in Motion.</p>
+      <a id="studio-link" href="https://friendsinmotion.com" target="_blank" rel="noopener noreferrer">Visitar Friends in Motion</a>
+      <p id="studio-link-status" class="muted" role="status" hidden></p>
+    </section>
+    <section id="gym-services" aria-labelledby="gym-services-title">
+      <h3 id="gym-services-title">Sincronización de Gimnasio</h3>
+      <p class="muted">Guarda tus rutinas y sesiones de Gimnasio y recupéralas en tus dispositivos con el mismo correo. Despertar y Pomodoro se quedan en este dispositivo.</p>
+      <div id="gym-account-signed-out">
+        <form id="gym-access-form">
+          <div id="gym-alias-field" hidden>
+            <label for="gym-access-alias">Nombre de usuario</label>
+            <input id="gym-access-alias" type="text" autocomplete="nickname" maxlength="50">
+          </div>
+          <label for="gym-access-email">Correo electrónico</label>
+          <input id="gym-access-email" type="email" autocomplete="email" maxlength="254" required>
+          <div id="gym-password-field">
+            <label for="gym-access-password">Contraseña</label>
+            <input id="gym-access-password" type="password" autocomplete="current-password" maxlength="128" required>
+          </div>
+          <p class="muted">Al entrar con tu correo verificado, tus rutinas y sesiones locales de Gimnasio se añadirán a tu cuenta.</p>
+          <button type="submit" id="gym-access-send" data-account-action>Iniciar sesión</button>
+        </form>
+        <div class="connection-actions">
+          <button type="button" class="quiet" id="gym-mode-register" data-account-action>Crear cuenta</button>
+          <button type="button" class="quiet" id="gym-mode-login" data-account-action hidden>Iniciar sesión</button>
+          <button type="button" class="quiet" id="gym-mode-reset" data-account-action>He olvidado mi contraseña</button>
+        </div>
+        <button type="button" class="quiet" id="gym-local-only">Seguir solo en este dispositivo</button>
+      </div>
+      <div id="gym-account-signed-in" hidden>
+        <p id="gym-account-email"></p>
+        <div id="gym-verification" hidden>
+          <p>Confirma tu correo para sincronizar Gimnasio.</p>
+          <button type="button" class="secondary" id="gym-verify-refresh" data-account-action>Ya he verificado mi correo</button>
+          <button type="button" class="quiet" id="gym-verify-resend" data-account-action>Reenviar enlace</button>
+        </div>
+        <button type="button" class="quiet" id="gym-disconnect" data-account-action>Cerrar sesión</button>
+        <button type="button" class="quiet" id="gym-sync-now">Sincronizar ahora</button>
+      </div>
+      <p class="muted" id="gym-access-status" role="status"></p>
+      <p id="gym-sync-status" class="muted" role="status"></p>
+      <div id="gym-sync-conflicts" hidden>
+        <p>Hay cambios distintos en ambos dispositivos. Se conservarán las series de ambos. Elige qué versión usar para las rutinas en conflicto.</p>
+        <button type="button" class="secondary" id="gym-conflict-local">Usar las de este dispositivo</button>
+        <button type="button" class="quiet" id="gym-conflict-remote">Usar las del servidor</button>
+      </div>
+      <button type="button" class="quiet" id="gym-export">Exportar copia de Gimnasio</button>
+    </section>
+    <section id="web-install" hidden>
+      <h3>Instalar Ritmo</h3>
+      <p class="muted install-help">Puedes instalar Ritmo desde el menú del navegador: «Instalar aplicación» o «Añadir a pantalla de inicio». Tras abrirla por primera vez, la web funciona sin conexión.</p>
+      <button type="button" class="secondary" id="web-install-button" hidden>Instalar Ritmo</button>
+    </section>
+  </dialog>
+  <dialog id="welcome-dialog" aria-labelledby="welcome-title">
+    <h2 id="welcome-title">Tu Gimnasio, en tus dispositivos</h2>
+    <p>Entra con tu correo para guardar y recuperar tus rutinas y sesiones de Gimnasio.</p>
+    <p class="muted">También puedes usar Ritmo sin cuenta. Despertar y Pomodoro se guardan siempre en este dispositivo.</p>
+    <div class="connection-actions">
+      <button type="button" id="welcome-email">Continuar con correo</button>
+      <button type="button" class="quiet" id="welcome-local">Usar solo en este dispositivo</button>
+    </div>
+  </dialog>
+  <dialog id="alarm-dialog" aria-labelledby="alarm-title">
+    <form id="alarm-form">
+      <div class="row dialog-heading"><h2 id="alarm-title">Alarma del móvil</h2><button type="button" class="quiet" id="alarm-close" aria-label="Cerrar alarma">✕</button></div>
+      <label>Hora<input id="alarm-time" type="time" required></label>
+      <fieldset><legend>Repetir</legend>
+        <div class="alarm-days">
+          <label><input type="checkbox" name="alarm-day" value="2">Lun</label>
+          <label><input type="checkbox" name="alarm-day" value="3">Mar</label>
+          <label><input type="checkbox" name="alarm-day" value="4">Mié</label>
+          <label><input type="checkbox" name="alarm-day" value="5">Jue</label>
+          <label><input type="checkbox" name="alarm-day" value="6">Vie</label>
+          <label><input type="checkbox" name="alarm-day" value="7">Sáb</label>
+          <label><input type="checkbox" name="alarm-day" value="1">Dom</label>
+        </div>
+        <p class="muted">Si no eliges días, la alarma sonará una vez.</p>
+      </fieldset>
+      <p class="muted">Puedes cambiar la alarma y su tono en la app Reloj.</p>
+      <p class="muted" role="status" id="alarm-status"></p>
+      <button type="submit" id="alarm-submit">Continuar en Reloj</button>
+    </form>
+  </dialog>
+  <script src="native.js"></script><script src="config.js"></script><script src="exercise-data.js"></script><script src="i18n.js"></script><script src="gym-core.js"></script><script src="app.js"></script><script src="settings.js"></script><script defer src="firebase-client.js"></script><script defer src="progress.js"></script>
+</body>
+</html>

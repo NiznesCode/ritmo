@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "gymAccounts", "fieldPath": "payload", "indexes": [] },
+    { "collectionGroup": "gymAccounts", "fieldPath": "revision", "indexes": [] }
+  ]
+}
