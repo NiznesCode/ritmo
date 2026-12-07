@@ -136,10 +136,17 @@
     status('Sincronizando Gimnasio…');
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
-        const remote = await cloud.read(uid);
+        let remote = await cloud.read(uid);
         if (epoch !== connectionEpoch || training()) return;
+        const cleanedRemote = core.cleanSnapshot(remote.snapshot);
+        if (cleanedRemote !== remote.snapshot) {
+          // Remove retired entries even when an unrelated routine has a merge conflict.
+          try { remote = await cloud.save(uid,remote.revision,cleanedRemote); }
+          catch (error) { if (error.status === 409) continue; throw error; }
+          if (epoch !== connectionEpoch || training()) return;
+        }
         const local = snapshot();
-        const merged = core.mergeSnapshots(saved.base,local,remote.snapshot,prefer);
+        const merged = core.mergeSnapshots(core.cleanSnapshot(saved.base),local,remote.snapshot,prefer);
         if (merged.conflicts.length && !prefer) {
           $('gym-sync-conflicts').hidden = false;
           status('Revisa los cambios en conflicto antes de continuar.');
@@ -334,6 +341,17 @@
   document.addEventListener('visibilitychange',() => { if (!document.hidden) queueSync(); });
   setInterval(() => { if (!document.hidden) queueSync(); },120000);
   document.addEventListener('DOMContentLoaded',() => {
+    for (const key of ['gym_firebase_sync','gym_sync','gym_legacy_connection']) {
+      const entry = read(key,null);
+      const clean = core.cleanSnapshot(entry?.base);
+      if (clean === entry?.base) continue;
+      entry.base = clean;
+      if (key === 'gym_firebase_sync') saved = entry;
+      write(key,entry);
+    }
+    const recovery = read('gym_recovery',null);
+    const clean = core.cleanSnapshot(recovery);
+    if (clean !== recovery) write('gym_recovery',clean);
     applyPeriod();
     showMode('login');
     refreshConnection();

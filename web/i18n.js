@@ -1,6 +1,7 @@
 'use strict';
 
 const translations = {
+  "Introduce un nombre de ejercicio válido.":["Enter a valid exercise name.","请输入有效的训练动作名称。","유효한 운동 이름을 입력하세요."],
   "Iniciar sesión":["Sign in","登录","로그인"],
   "Crear cuenta":["Create account","创建账户","계정 만들기"],
   "Nombre de usuario":["Username","用户名","사용자 이름"],

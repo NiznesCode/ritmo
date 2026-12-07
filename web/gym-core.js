@@ -38,6 +38,48 @@
       'Estas cifras describen los registros guardados en Ritmo.';
   }
   const emptySnapshot = () => ({workouts:[], sets:[], sessions:[]});
+  const removedExerciseNames = new Set(['culo con caca', 'caca con culo']);
+
+  function isRemovedExercise(name) {
+    return typeof name === 'string' &&
+      removedExerciseNames.has(name.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase());
+  }
+
+  function withoutRemovedExercises(items) {
+    if (!Array.isArray(items) || !items.some(item => isRemovedExercise(item.name))) return items;
+    return items.filter(item => !isRemovedExercise(item.name));
+  }
+
+  function cleanRoutines(routines) {
+    let changed = false;
+    const result = routines.map(routine => {
+      const items = withoutRemovedExercises(routine.items);
+      if (items === routine.items) return routine;
+      changed = true;
+      return {...routine,items};
+    });
+    return changed ? result : routines;
+  }
+
+  function cleanGymHistory(history) {
+    return history.flatMap(entry => {
+      const sets = withoutRemovedExercises(entry.sets);
+      if (sets === entry.sets) return [entry];
+      return sets.length ? [{...entry,sets}] : [];
+    });
+  }
+
+  function cleanSnapshot(snapshot) {
+    if (!snapshot) return snapshot;
+    const workouts = cleanRoutines(snapshot.workouts);
+    const sets = withoutRemovedExercises(snapshot.sets);
+    if (sets === snapshot.sets && workouts === snapshot.workouts) return snapshot;
+    const remaining = new Set(sets.map(set => set.sessionId));
+    const emptied = new Set(snapshot.sets
+      .filter(set => isRemovedExercise(set.name) && !remaining.has(set.sessionId))
+      .map(set => set.sessionId));
+    return {workouts,sets,sessions:snapshot.sessions.filter(s => !emptied.has(s.id))};
+  }
   // Three-way merge: concurrent additions survive; deletions are compared with the last common base.
   // A conflict never silently chooses one device's routine.
   function mergeSnapshots(base, local, remote, prefer = null) {
@@ -62,5 +104,6 @@
     }
     return {snapshot:result, conflicts};
   }
-  root.RitmoGym = {dateKey, periodRange, shiftPeriod, summarize, weeklyText, emptySnapshot, mergeSnapshots};
+  root.RitmoGym = {dateKey, periodRange, shiftPeriod, summarize, weeklyText, emptySnapshot, mergeSnapshots,
+    isRemovedExercise, withoutRemovedExercises, cleanRoutines, cleanGymHistory, cleanSnapshot};
 })(globalThis);

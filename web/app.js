@@ -15,11 +15,34 @@ let settings = read('settings', {work:25, rest:5, cycles:4, morningMode:'dinamic
 let custom = read('routines', []), workouts = read('workouts', []);
 if (!Array.isArray(custom)) custom = [];
 if (!Array.isArray(workouts)) workouts = [];
+for (const [key, routines] of [['routines',custom],['workouts',workouts]]) {
+  // Keep the original fallback IDs so older history still maps to the right exercise.
+  if (key === 'workouts') for (const workout of routines) {
+    workout.items.forEach((item,index) => { item.id ||= workout.id + '-' + index; });
+  }
+  const cleaned = RitmoGym.cleanRoutines(routines);
+  if (cleaned === routines) continue;
+  if (key === 'routines') custom = cleaned;
+  else workouts = cleaned;
+  write(key,cleaned);
+}
 let customId = custom[0]?.id || '', workoutId = workouts[0]?.id || '';
 let pom, morning, gym, editorKind = null, editingId = null;
 const timerPrefs = read('timerPrefs', {});
 const lastSessions = read('lastSessions', {});
 const sessionHistory = read('sessionHistory', {});
+if (sessionHistory.gym?.some(entry => entry.sets?.some(set => RitmoGym.isRemovedExercise(set.name)))) {
+  sessionHistory.gym = RitmoGym.cleanGymHistory(sessionHistory.gym);
+  write('sessionHistory',sessionHistory);
+}
+if (lastSessions.morning) {
+  const items = RitmoGym.withoutRemovedExercises(lastSessions.morning.items);
+  if (items !== lastSessions.morning.items) {
+    if (items.length) lastSessions.morning.items = items;
+    else delete lastSessions.morning;
+    write('lastSessions',lastSessions);
+  }
+}
 const timerOwners = ['pom', 'morning', 'gym'];
 const timerTabs = { pom:'pomodoro', morning:'despertar', gym:'gimnasio' };
 const timers = () => ({ pom, morning, gym });
@@ -233,6 +256,11 @@ function restoreActive() {
   const saved = read('activeTimer', null);
   if (!saved?.state?.sessionId || !timerOwners.includes(saved.owner)) return;
   const { owner, state } = saved;
+  if (owner === 'morning' && state.items?.some(item => RitmoGym.isRemovedExercise(item.name))) {
+    window.ritmoAlerts?.cancel?.();
+    clearActive(owner);
+    return;
+  }
   state.syncing = false;
   if (owner === 'pom') pom = state;
   if (owner === 'morning') {
@@ -317,18 +345,24 @@ function renderCustomSelect() { $('custom-select').innerHTML=custom.length?custo
 
 const gymData = read('gym_data', {sessions:{}, sets:[]});
 const gymDrafts = new Map();
+const cleanedGymSets = RitmoGym.withoutRemovedExercises(gymData.sets);
+if (cleanedGymSets !== gymData.sets) {
+  const remainingSessions = new Set(cleanedGymSets.map(set => set.sessionId));
+  const removedSessions = new Set(gymData.sets.filter(set => RitmoGym.isRemovedExercise(set.name)).map(set => set.sessionId));
+  for (const id of Object.keys(gymData.sessions)) {
+    const sessionId = gymData.sessions[id];
+    if (removedSessions.has(sessionId) && !remainingSessions.has(sessionId)) delete gymData.sessions[id];
+  }
+  gymData.sets = cleanedGymSets;
+  write('gym_data',gymData);
+}
 const originalSetCount = gymData.sets.length;
 const makeId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
-for (const workout of workouts) {
-  workout.items.forEach((item, index) => {
-    item.id ||= workout.id + '-' + index;
-  });
-}
 let statsExercise = '';
 function importGymSets(entry, workout, isActive = false) {
   if (gymData.sets.some(record => record.sessionId === entry.id)) return;
   const timestamp = new Date(entry.date || Date.now());
-  for (const set of entry.sets || []) {
+  for (const set of RitmoGym.withoutRemovedExercises(entry.sets) || []) {
     const indexed = workout?.items[set.exercise];
     const item = indexed?.name === set.name ? indexed : workout?.items.find(item => item.name === set.name);
     gymData.sets.push({sessionId:entry.id, exerciseId:item?.id || 'legacy:' + entry.title + ':' + set.name,
@@ -344,8 +378,13 @@ for (const entry of sessionHistory.gym || []) {
 const priorGymTimer = read('activeTimer', null);
 if (priorGymTimer?.owner === 'gym' && priorGymTimer.state?.log?.length) {
   const workout = workouts.find(item => item.id === priorGymTimer.workoutId);
-  if (workout) importGymSets({id:priorGymTimer.state.sessionId, sets:priorGymTimer.state.log,
+  const log = RitmoGym.withoutRemovedExercises(priorGymTimer.state.log);
+  if (workout && log.length) importGymSets({id:priorGymTimer.state.sessionId, sets:log,
     title:workout.name, date:priorGymTimer.state.until || Date.now()}, workout, true);
+  if (log !== priorGymTimer.state.log) {
+    priorGymTimer.state.log = log;
+    write('activeTimer',priorGymTimer);
+  }
 }
 
 if (gymData.sets.length > originalSetCount) write('gym_data', gymData);
@@ -791,6 +830,10 @@ function saveEditor(event) {
   });
   if ((!single && !name) || items.some(item => !item.name)) {
     alert(tr('Introduce un nombre para cada campo.'));
+    return;
+  }
+  if (items.some(item => RitmoGym.isRemovedExercise(item.name))) {
+    alert(tr('Introduce un nombre de ejercicio válido.'));
     return;
   }
   if (!items.length && (isMorning || !editingId)) {

@@ -5,6 +5,27 @@ import {dueWeek,sendDue,requestEmail,verifyEmail} from '../server/mail.js';
 import {hash} from '../server/store.js';
 const core=globalThis.RitmoGym;
 const empty=core.emptySnapshot;
+test('removed exercises are cleaned locally and from a remote snapshot without deleting other entries',()=>{
+  const removed='  CuLo   con  CaCa ';
+  const reverse='Caca con culo';
+  const kept={id:'press',name:'Press inclinado'};
+  const removedItem={id:'old',name:removed};
+  const base={
+    workouts:[{id:'one',name:'Pecho',items:[removedItem,kept]},{id:'two',name:'Mi rutina',items:[{name:reverse}]}],
+    sets:[{id:'a',sessionId:'mixed',name:removed},{id:'b',sessionId:'mixed',name:kept.name},
+      {id:'c',sessionId:'only-removed',name:reverse}],
+    sessions:[{id:'mixed'},{id:'only-removed'},{id:'no-series'}]
+  };
+  const clean=core.cleanSnapshot(base);
+  assert.deepEqual(clean.workouts.map(w=>w.items),[[kept],[]]);
+  assert.deepEqual(clean.sets.map(s=>s.id),['b']);
+  assert.deepEqual(clean.sessions.map(s=>s.id),['mixed','no-series']);
+  assert.equal(base.workouts[0].items.length,2);
+  assert.equal(core.cleanSnapshot(clean),clean);
+  assert.deepEqual(core.mergeSnapshots(core.cleanSnapshot(base),clean,core.cleanSnapshot(base)).snapshot,clean);
+  assert.deepEqual(core.cleanGymHistory([{id:'mixed',sets:base.sets.slice(0,2)},
+    {id:'removed',sets:[base.sets[2]]}]),[{id:'mixed',sets:[base.sets[1]]}]);
+});
 test('calendar uses Monday, handles year boundaries and leap February',()=>{
   assert.deepEqual(core.periodRange('2027-01-03','week'),{from:'2026-12-28',to:'2027-01-03'});
   assert.deepEqual(core.periodRange('2028-02-29','month'),{from:'2028-02-01',to:'2028-02-29'});
