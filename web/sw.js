@@ -1,11 +1,12 @@
-const CACHE = 'ritmo-web-v7-navigation-icons';
+const CACHE = 'ritmo-web-v8-navigation-refresh';
 const FILES = ['./', './index.html', './app.css', './settings.css', './progress.css', './app.js',
   './native.js', './config.js', './firebase-client.js', './exercise-data.js', './i18n.js', './settings.js', './gym-core.js', './progress.js',
   './manifest.json', './ritmo-icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
+  const requests = FILES.map(file => new Request(new URL(file, self.registration.scope), { cache: 'reload' }));
+  // Activate only after the new offline shell is complete, even if a tab is still open.
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
-// Let existing sessions finish before a new worker takes over.
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('ritmo-') && key !== CACHE)
     .map(key => caches.delete(key)))).then(() => self.clients.claim()));
