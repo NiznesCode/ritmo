@@ -23,6 +23,25 @@
 button { background-color: var(--ritmo-accent); }
 .quiet { background-color: transparent; color: var(--ritmo-text); }
 .tabs button[aria-selected=true], .segmented button[aria-pressed=true] { color: var(--ritmo-text); }
+.tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.tabs svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 350px) {
+  .tabs button { flex-direction: column; gap: 3px; }
+}
 .secondary, .badge { background-color: var(--ritmo-soft); color: var(--ritmo-text); }
 .danger { color: #be123c; }
 input:focus, select:focus, button:focus-visible { outline-color: var(--ritmo-accent); }

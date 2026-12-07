@@ -1,4 +1,4 @@
-const CACHE = 'ritmo-web-v6-exercise-cleanup';
+const CACHE = 'ritmo-web-v7-navigation-icons';
 const FILES = ['./', './index.html', './app.css', './settings.css', './progress.css', './app.js',
   './native.js', './config.js', './firebase-client.js', './exercise-data.js', './i18n.js', './settings.js', './gym-core.js', './progress.js',
   './manifest.json', './ritmo-icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];

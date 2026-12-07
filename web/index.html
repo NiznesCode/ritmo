@@ -17,9 +17,27 @@
   <main class="shell">
     <header class="header"><img src="ritmo-icon.svg" alt="" width="38" height="38"><div><h1>Ritmo</h1><p>Tu tiempo, a tu manera</p></div><button type="button" id="open-settings" class="quiet" aria-haspopup="dialog">Ajustes</button></header>
     <nav class="tabs" aria-label="Secciones">
-      <button type="button" data-tab="despertar">Despertar</button>
-      <button type="button" data-tab="gimnasio">Gimnasio</button>
-      <button type="button" data-tab="pomodoro">Pomodoro</button>
+      <button type="button" data-tab="gimnasio">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="4" y="6" width="4" height="12" rx="1"/><rect x="16" y="6" width="4" height="12" rx="1"/>
+          <path d="M8 12h8M2 9v6m20-6v6"/>
+        </svg>
+        <span>Gimnasio</span>
+      </button>
+      <button type="button" data-tab="despertar">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/>
+        </svg>
+        <span>Despertar</span>
+      </button>
+      <button type="button" data-tab="pomodoro">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="14" r="7"/>
+          <path d="M10 2h4m-2 0v5m5.2 1.8L19 7m-7 3v4l2 2"/>
+        </svg>
+        <span>Pomodoro</span>
+      </button>
     </nav>
     <section id="pomodoro" class="page" aria-labelledby="pom-title">
       <div class="intro"><h2 id="pom-title">Concentración</h2><p>Alterna trabajo y descansos a tu ritmo.</p></div>
