@@ -944,6 +944,55 @@ $('gym-restart').onclick = () => {
 };
 $('gym-stats-open').onclick = () => showGymStats(true);
 $('gym-stats-back').onclick = () => showGymStats(false);
+// Import user-owned workout files locally; never send the source file to the server.
+const importWorkoutButton = document.createElement('button');
+importWorkoutButton.type = 'button';
+importWorkoutButton.className = 'quiet';
+importWorkoutButton.textContent = 'Importar entrenamientos (JSON)';
+$('gym-new').after(importWorkoutButton);
+const workoutFileInput = document.createElement('input');
+workoutFileInput.type = 'file';
+workoutFileInput.accept = '.json,application/json';
+workoutFileInput.hidden = true;
+document.body.append(workoutFileInput);
+importWorkoutButton.onclick = () => workoutFileInput.click();
+workoutFileInput.onchange = async () => {
+  const file = workoutFileInput.files?.[0];
+  workoutFileInput.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 2000000) throw Error('Archivo demasiado grande.');
+    const data = JSON.parse(await file.text());
+    const incoming = data.workouts;
+    const validText = (v,max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+    const validInt = (v,min,max) => Number.isInteger(v) && v >= min && v <= max;
+    if (!Array.isArray(incoming) || !incoming.length || incoming.length > 500) throw Error('Formato no válido.');
+    const ids = new Set();
+    const records = incoming.map(w => {
+      if (!w || !validText(w.id,500) || ids.has(w.id) || !validText(w.name,50) || !Array.isArray(w.items) || !w.items.length || w.items.length > 200) throw Error('Entrenamiento no válido.');
+      ids.add(w.id);
+      const itemIds = new Set();
+      const items = w.items.map(i => {
+        if (!i || !validText(i.id,500) || itemIds.has(i.id) || !validText(i.name,60) || RitmoGym.isRemovedExercise(i.name) || !['time','reps'].includes(i.type) || !validInt(i.sets,1,20) || !validInt(i.rest,5,600) || !(i.type === 'time' ? validInt(i.seconds,1,86400) : validInt(i.reps,1,999))) throw Error('Ejercicio no válido.');
+        itemIds.add(i.id);
+        return {id:i.id,name:i.name,type:i.type,sets:i.sets,rest:i.rest,...(i.type === 'time' ? {seconds:i.seconds} : {reps:i.reps})};
+      });
+      return {id:w.id,name:w.name,items};
+    });
+    const additions = records.filter(w => !workouts.some(existing => existing.id === w.id));
+    if (!additions.length) { alert('Estos entrenamientos ya existen.'); return; }
+    if (workouts.length + additions.length > 500) throw Error('Límite de entrenamientos alcanzado.');
+    if (!confirm('¿Añadir ' + additions.length + ' entrenamientos sin modificar los existentes?')) return;
+    const merged = [...workouts,...additions];
+    localStorage.setItem('ritmo_workouts',JSON.stringify(merged));
+    workouts = merged;
+    window.dispatchEvent(new CustomEvent('ritmo:gym-change'));
+    workoutId = additions[0].id;
+    resetGym();
+    render();
+  } catch (error) { alert('No se pudo importar: ' + error.message); }
+};
+
 const gymMenu = $('gym-workout-menu');
 document.addEventListener('click', event => {
   if (!gymMenu.contains(event.target) || event.target.closest('.gym-menu-panel button')) gymMenu.open = false;
