@@ -115,12 +115,22 @@ input:focus, select:focus, button:focus-visible { outline-color: var(--ritmo-acc
   align-items: end;
   gap: 5px;
 }
-.gym-editor-fields label { min-width: 0; }
+.gym-editor-fields label { min-width: 0; overflow-wrap: anywhere; }
 .gym-editor-fields input, .gym-editor-fields select { padding-inline: 5px; }
 .gym-editor-fields select { font-size: 12px; }
 .gym-editor-fields input[type="number"] { appearance: textfield; }
 .gym-editor-fields input::-webkit-inner-spin-button,
 .gym-editor-fields input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+@media (max-width: 390px) {
+  #editor:has(.gym-editor-fields) { padding-inline: 8px; }
+  .editor-row:has(.gym-editor-fields) { padding-inline: 6px; }
+  .editor-row .grid.gym-editor-fields {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, .68fr) minmax(0, 1.3fr) minmax(0, .95fr);
+    gap: 4px;
+  }
+  .editor-row .gym-editor-fields label { font-size: 10px; }
+  .gym-editor-fields select { padding-inline: 4px 0; font-size: 11px; font-weight: 500; letter-spacing: -.25px; }
+}
 .gym-remove-icon { background: #fff1f2; color: #9f1239; border-color: #fecdd3; }
 .gym-menu summary { list-style: none; cursor: pointer; }
 .gym-menu summary::-webkit-details-marker { display: none; }
