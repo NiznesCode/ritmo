@@ -10,7 +10,7 @@ const write = (key, value) => {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => `${Math.floor(s / 60).toString().padStart(2,'0')}:${(s % 60).toString().padStart(2,'0')}`;
-let section = 'despertar', mode = 'preset', variation = 0, audio = null;
+let section = 'gimnasio', mode = 'preset', variation = 0, audio = null;
 let settings = read('settings', {work:25, rest:5, cycles:4, morningMode:'dinamica', length:600});
 let custom = read('routines', []), workouts = read('workouts', []);
 if (!Array.isArray(custom)) custom = [];
@@ -749,12 +749,12 @@ function addRow(value = {}) {
   row.dataset.id = value.id || '';
   const timed = value.type === 'time';
   row.innerHTML = `<label>${tr('Ejercicio')}<input class="item-name" maxlength="60" required value="${esc(value.name || '')}"></label>
-    <div class="grid">${editorKind === 'morning' ?
+    <div class="grid${editorKind === 'morning' ? '' : ' gym-editor-fields'}">${editorKind === 'morning' ?
       `<label>${tr('Segundos')}<input class="item-seconds" type="number" min="10" max="600" value="${value.seconds || 60}" required></label>` :
       `<label>${tr('Tipo')}<select class="item-type"><option value="reps">${tr('Repeticiones')}</option><option value="time" ${timed ? 'selected' : ''}>${tr('Tiempo')}</option></select></label>
-       <label>${tr('Series')}<input class="item-sets" type="number" min="1" max="20" value="${value.sets ?? ''}" required></label>
-       <label class="item-target-label"><span></span><input class="item-target" type="number" min="1" required></label>
-       <label>${tr('Descanso (s)')}<input class="item-rest" type="number" min="5" max="600" value="${value.rest ?? ''}" required></label>`}</div>
+       <label>${tr('Series')}<input class="item-sets" type="number" inputmode="numeric" min="1" max="20" value="${value.sets ?? ''}" required></label>
+       <label class="item-target-label"><span></span><input class="item-target" type="number" inputmode="numeric" min="1" required></label>
+       <label>${tr('Descanso (s)')}<input class="item-rest" type="number" inputmode="numeric" min="5" max="600" value="${value.rest ?? ''}" required></label>`}</div>
     <button type="button" class="quiet danger remove">${tr('Quitar ejercicio')}</button>`;
   $('editor-rows').append(row);
   const remove = row.querySelector('.remove');
@@ -945,17 +945,12 @@ $('gym-restart').onclick = () => {
 $('gym-stats-open').onclick = () => showGymStats(true);
 $('gym-stats-back').onclick = () => showGymStats(false);
 // Import user-owned workout files locally; never send the source file to the server.
-const importWorkoutButton = document.createElement('button');
-importWorkoutButton.type = 'button';
-importWorkoutButton.className = 'quiet';
-importWorkoutButton.textContent = 'Importar entrenamientos (JSON)';
-$('gym-new').after(importWorkoutButton);
 const workoutFileInput = document.createElement('input');
 workoutFileInput.type = 'file';
 workoutFileInput.accept = '.json,application/json';
 workoutFileInput.hidden = true;
 document.body.append(workoutFileInput);
-importWorkoutButton.onclick = () => workoutFileInput.click();
+$('gym-import').onclick = () => workoutFileInput.click();
 workoutFileInput.onchange = async () => {
   const file = workoutFileInput.files?.[0];
   workoutFileInput.value = '';
@@ -1036,7 +1031,7 @@ document.addEventListener('DOMContentLoaded', () => {
   resetPom();
   resetMorning();
   resetGym(false, false);
-  showTab('despertar');
+  showTab(section);
   restoreActive();
   setInterval(refreshClock, 250);
   setInterval(() => { if (!document.hidden) syncActive(); }, 750);
