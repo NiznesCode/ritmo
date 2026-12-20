@@ -1,5 +1,12 @@
 # Historial de Ritmo
 
+## En pruebas · Ajustes antes de Google Play
+
+- Gimnasio distingue el acceso a la cuenta del inicio de entrenamiento. Las confirmaciones identifican la rutina y se aclaran los errores de importación.
+- Ajustes muestra la versión y el contacto. La sincronización y la ayuda de instalación cambian con el idioma.
+- Despertar alterna todos los ejercicios de cada bloque, incluidos los estáticos. Se comprueban las duraciones con pausas y los textos de los cuatro idiomas.
+- Se adapta la cabecera a pantallas estrechas y se prueba el intercambio de cambios en ambos sentidos con los emuladores de Firebase.
+
 ## En pruebas · Resúmenes desplegables
 
 - Última sesión y Sesión anterior empiezan cerradas. Cada cabecera muestra la fecha y permite consultar la tabla por separado o abrir ambas para comparar.

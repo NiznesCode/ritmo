@@ -319,7 +319,7 @@ function renderPom() { $('pom-progress').textContent=tr('Ciclo {0} de {1}', pom.
 
 function presetExercises() { const bank=despertarPools[settings.morningMode].blocks; const date=today(); const seed=[...date].reduce((a,c)=>a*31+c.charCodeAt(0),0)>>>0; const count=settings.length===300?3:5;
   const indices=count===5?[0,1,2,3,4]:[0,2,4].map(i=>(i+(seed%5))%5).sort();
-  return indices.map((i,j)=>bank[i][(seed+variation*(i+1)+j)%bank[i].length]); }
+  return indices.map((i,j)=>bank[i][(seed+variation+j)%bank[i].length]); }
 function morningSteps() { if(mode==='custom'){const routine=custom.find(r=>r.id===customId);return (routine?.items||[]).map(x=>({name:x.name,detail:'Rutina personal',gear:'',seconds:x.seconds,pause:x.pause ?? 10}));} const items=presetExercises(), transition=15, seconds=(settings.length-transition*(items.length-1))/items.length;
   return items.map(x=>({...x,seconds})); }
 function resetMorning(items = morningSteps()) {
@@ -338,7 +338,7 @@ function morningName(exercise) {
 }
 
 function renderMorning() { const st=read('streak',{count:0});$('streak').textContent=tr('Racha: {0} días', st.count || 0); const total=morning.items.reduce((n,x,i)=>n+x.seconds+(i+1<morning.items.length ? (x.pause ?? morning.transition) : 0),0);$('morning-total').textContent=tr('{0} ejercicios · {1} en total, con transiciones', morning.items.length, fmt(total));
-  $('morning-list-title').textContent=mode==='preset'?tr('Ejercicios de hoy'):custom.find(r=>r.id===customId)?.name||tr('Mi rutina');$('change-session').hidden=mode!=='preset';$('morning-list').innerHTML=morning.items.map((x,i)=>`<li class="${morning.done||i<morning.index?'done':i===morning.index?'active':''}"><strong>${esc(morningName(x))}</strong><small>${esc(tr((x.detail||'').replace(/^\d+ seg(?:\/lado)?\s*•\s*/,'')))} ${x.gear?'· '+esc(tr(x.gear)):''} · ${fmt(x.seconds)}${/\/lado/.test(x.detail||'')?' (' + tr('cambia de lado a mitad del tiempo') + ')':''}</small></li>`).join('');
+  $('morning-list-title').textContent=mode==='preset'?tr('Ejercicios de hoy'):custom.find(r=>r.id===customId)?.name||tr('Mi rutina');$('change-session').hidden=mode!=='preset';$('morning-list').innerHTML=morning.items.map((x,i)=>`<li class="${morning.done||i<morning.index?'done':i===morning.index?'active':''}"><strong>${esc(morningName(x))}</strong><small>${esc(tr((x.detail||'').replace(/^\d+ seg(?:\/lado)?\s*•\s*/,'')))} ${x.gear && x.gear!=='—'?'· '+esc(tr(x.gear)):''} · ${fmt(x.seconds)}${/\/lado/.test(x.detail||'')?' (' + tr('cambia de lado a mitad del tiempo') + ')':''}</small></li>`).join('');
   const current=morning.items[morning.index];const label=morning.done?tr('Rutina terminada'):morning.phase==='transition'?tr('Cambio de ejercicio'):morningName(current)||tr('Sin ejercicios'); const status=morning.done?tr('Completada'):morning.phase==='transition'?tr('Después: {0}', morningName(morning.items[morning.index+1]) || ''):current && /\/lado/.test(current.detail||'') && morning.remaining<=current.seconds/2?tr('Ahora, el otro lado'):tr('{0} de {1}', morning.index+1, morning.items.length);
   clock('morning',label,morning.remaining,morning.duration,status,morning.running,!current); }
 function renderCustomSelect() { $('custom-select').innerHTML=custom.length?custom.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join(''):`<option value="">${tr('Crea tu primera rutina')}</option>`;if(!custom.some(r=>r.id===customId))customId=custom[0]?.id||'';$('custom-select').value=customId;$('edit-routine').disabled=$('delete-routine').disabled=!customId; }
@@ -946,7 +946,11 @@ function saveEditor(event) {
   render();
 }
 
-function deleteSelected(kind){const list=kind==='morning'?custom:workouts,id=kind==='morning'?customId:workoutId;if(!id||!confirm(tr('¿Eliminar esta rutina y sus ejercicios?')))return;const i=list.findIndex(x=>x.id===id);if(i<0)return;list.splice(i,1);if(kind==='morning'){customId=list[0]?.id||'';write('routines',custom);resetMorning();}else{workoutId=list[0]?.id||'';write('workouts',workouts);resetGym();}render();}
+function deleteSelected(kind){const list=kind==='morning'?custom:workouts,id=kind==='morning'?customId:workoutId;const i=list.findIndex(x=>x.id===id);
+  if(!id || i<0) return;
+  const question = kind==='morning' ? '¿Eliminar la rutina «{0}»?' : '¿Eliminar «{0}»? Las series registradas seguirán en Estadísticas.';
+  if(!confirm(tr(question,list[i].name))) return;
+  list.splice(i,1);if(kind==='morning'){customId=list[0]?.id||'';write('routines',custom);resetMorning();}else{workoutId=list[0]?.id||'';write('workouts',workouts);resetGym();}render();}
 
 document.querySelector('.tabs').onclick=e=>{const tab=e.target.closest('[data-tab]');if(tab)showTab(tab.dataset.tab);};
 document.querySelector('.shell').onclick = async event => {
@@ -1048,9 +1052,9 @@ workoutFileInput.onchange = async () => {
       return {id:w.id,name:w.name,items};
     });
     const additions = records.filter(w => !workouts.some(existing => existing.id === w.id));
-    if (!additions.length) { alert('Estos entrenamientos ya existen.'); return; }
+    if (!additions.length) { alert(tr('Estos entrenamientos ya existen.')); return; }
     if (workouts.length + additions.length > 500) throw Error('Límite de entrenamientos alcanzado.');
-    if (!confirm('¿Añadir ' + additions.length + ' entrenamientos sin modificar los existentes?')) return;
+    if (!confirm(tr('Entrenamientos nuevos: {0}. ¿Añadirlos sin modificar los existentes?', additions.length))) return;
     const merged = [...workouts,...additions];
     localStorage.setItem('ritmo_workouts',JSON.stringify(merged));
     workouts = merged;
@@ -1059,7 +1063,13 @@ workoutFileInput.onchange = async () => {
     workoutId = additions[0].id;
     resetGym();
     render();
-  } catch (error) { alert('No se pudo importar: ' + error.message); }
+  } catch (error) {
+    const reason = error.name === 'QuotaExceededError' ? 'No se pudieron guardar los cambios. Libera espacio y vuelve a intentarlo.'
+      : error.message === 'Archivo demasiado grande.' ? 'El archivo supera los 2 MB.'
+      : error.message === 'Límite de entrenamientos alcanzado.' ? 'El máximo es de 500 entrenamientos.'
+      : 'Selecciona un archivo JSON de entrenamientos válido de Ritmo.';
+    alert(tr(reason));
+   }
 };
 
 const gymMenu = $('gym-workout-menu');

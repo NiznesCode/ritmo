@@ -6,8 +6,16 @@
   let saved = read('gym_firebase_sync', null);
   const configuration = window.RitmoConfig?.firebase;
   const cloud = configuration ? window.createRitmoCloud(configuration) : null;
-  const status = text => { $('gym-sync-status').textContent = text; };
-  const accessStatus = text => { $('gym-access-status').textContent = text; };
+  let syncMessage = '', accessMessage = '', syncTime;
+  function status(text, time) {
+    syncMessage = text;
+    syncTime = time;
+    $('gym-sync-status').textContent = tr(text, time?.toLocaleString(language));
+  }
+  function accessStatus(text) {
+    accessMessage = text;
+    $('gym-access-status').textContent = tr(text);
+  }
   const training = () => gym?.started && !gymFinished();
   const ready = () => Boolean(account?.emailVerified && saved?.uid === account.uid && saved?.projectId === cloud?.projectId);
 
@@ -26,7 +34,7 @@
     const from = $('gym-stats-from').value, to = $('gym-stats-to').value;
     const box = $('gym-period-summary');
     if (from && to && from > to) {
-      box.textContent = 'La fecha inicial debe ser anterior a la final.';
+      box.textContent = tr('La fecha inicial no puede ser posterior a la final.');
       return;
     }
     const records = gymData.sets.filter(set => !statsExercise || set.exerciseId === statsExercise);
@@ -121,9 +129,9 @@
     $('gym-account-email').textContent = account ? (account.displayName || account.email) : '';
     $('gym-sync-now').hidden = !signedIn;
     $('gym-account-open').textContent = tr(signedIn ? 'Mi cuenta' : 'Sincronizar con correo');
-    $('storage-status').textContent = signedIn
+    $('storage-status').textContent = tr(signedIn
       ? 'Gimnasio: sincronización activada. Despertar y Pomodoro: datos locales.'
-      : 'Los datos se guardan en este dispositivo.';
+      : 'Los datos se guardan en este dispositivo.');
   }
 
   async function syncNow(prefer = null) {
@@ -170,7 +178,7 @@
         saved.base = stored.snapshot;
         persistSyncState(saved);
         $('gym-sync-conflicts').hidden = true;
-        status('Gimnasio sincronizado. '+new Date().toLocaleString(language));
+        status('Gimnasio sincronizado. {0}', new Date());
         return;
       }
       status('Hay cambios nuevos en otro dispositivo. Vuelve a sincronizar.');
@@ -202,7 +210,12 @@
       'auth/network-request-failed':'Comprueba tu conexión e inténtalo otra vez.',
       'permission-denied':'La cuenta necesita un correo verificado y permiso para sincronizar.'
     };
-    return messages[error.code] || (!error.code && error.message) || fallback;
+    const known = [
+      'Introduce un nombre de usuario.',
+      'Vuelve a iniciar sesión con tu correo verificado.',
+      'El historial supera el tamaño de sincronización de esta versión. Puedes exportar una copia de Gimnasio.'
+    ];
+    return messages[error.code] || (known.includes(error.message) ? error.message : fallback);
   }
 
   async function updateAccount(user) {
@@ -230,6 +243,17 @@
     queueSync();
   }
 
+  function refreshSubmit() {
+    $('gym-access-send').textContent = tr({login:'Iniciar sesión',register:'Crear cuenta',reset:'Enviar enlace de recuperación'}[mode]);
+  }
+  window.addEventListener('ritmo:language', () => {
+    refreshConnection();
+    refreshSubmit();
+    status(syncMessage, syncTime);
+    accessStatus(accessMessage);
+    renderPeriod();
+  });
+
   function showMode(next) {
     mode = next;
     $('gym-alias-field').hidden = next !== 'register';
@@ -239,7 +263,7 @@
     $('gym-access-password').value = '';
     $('gym-access-password').autocomplete = next === 'register' ? 'new-password' : 'current-password';
     $('gym-access-password').minLength = next === 'register' ? 8 : 1;
-    $('gym-access-send').textContent = tr({login:'Iniciar sesión',register:'Crear cuenta',reset:'Enviar enlace de recuperación'}[next]);
+    refreshSubmit();
     $('gym-mode-register').hidden = next === 'register';
     $('gym-mode-login').hidden = next === 'login';
     $('gym-mode-reset').hidden = next === 'reset';

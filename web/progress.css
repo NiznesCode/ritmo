@@ -25,3 +25,14 @@
 #gym-period-summary p { line-height:1.55; }
 .install-help { text-align:left; line-height:1.5; }
 [hidden] { display:none !important; }
+
+#settings-dialog a, #gym-access-status, #gym-sync-status, .period-heading strong { overflow-wrap:anywhere; }
+#gym-workout-view > .intro.row { flex-wrap:wrap; gap:8px; }
+.period-heading strong { min-width:0; }
+@media (max-width:380px) {
+  #gym-account-open { flex:1 1 100%; }
+  .period-days { gap:2px; }
+  .period-days li { padding-inline:0; overflow-wrap:anywhere; }
+  .period-metrics { gap:4px; }
+  .period-metrics div { padding-inline:3px; }
+}

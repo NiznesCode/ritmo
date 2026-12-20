@@ -32,6 +32,7 @@
     applyLanguage(languageSelect.value);
     try { localStorage.setItem('ritmo_language', language); } catch {}
     render();
+    window.dispatchEvent(new Event('ritmo:language'));
     if (reps !== undefined && $('actual-reps')) $('actual-reps').value = reps;
     if (weight !== undefined && $('actual-weight')) $('actual-weight').value = weight;
     await syncLanguage().catch(error => console.warn(error));

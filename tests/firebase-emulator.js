@@ -25,6 +25,12 @@ await first.save(user.uid,0,original);
 assert.equal((await second.login(email,password)).uid,user.uid);
 assert.deepEqual((await second.read(user.uid)).snapshot,original);
 await assert.rejects(second.save(user.uid,0,original),{status:409});
+const updated=structuredClone(original);
+updated.workouts[0].items.push({id:'squat',name:'Sentadilla',type:'reps',reps:10,sets:3,rest:60});
+updated.sets.push({id:'set1',workoutId:'one',exerciseId:'squat',reps:10,weight:20});
+await second.save(user.uid,1,updated);
+assert.deepEqual((await first.read(user.uid)).snapshot,updated);
+await assert.rejects(first.save(user.uid,1,original),{status:409});
 await first.logout();
 await assert.rejects(first.read(user.uid));
 
