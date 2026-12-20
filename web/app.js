@@ -570,13 +570,13 @@ function sessionTable(entry, index) {
     return `<tr><th scope="row">${esc(set.name)}</th><td>${ordinal}</td><td>${result}</td><td>${weight}</td></tr>`;
   });
   const headers = ['Ejercicio', 'Serie', 'Resultado', 'Peso (kg)'];
-  return `<section class="gym-recap">
-    <h3 id="recap-${index}">${title} <small>${esc(date)}</small></h3>
+  return `<details class="gym-recap" data-session="${esc(entry.id)}">
+    <summary id="recap-${index}">${title} <small>${esc(date)}</small></summary>
     <div class="gym-table-scroll"><table aria-labelledby="recap-${index}">
       <thead><tr>${headers.map(label => '<th scope="col">' + tr(label) + '</th>').join('')}</tr></thead>
       <tbody>${rows.join('')}</tbody>
     </table></div>
-  </section>`;
+  </details>`;
 }
 
 function renderGym() {
@@ -592,7 +592,10 @@ function renderGym() {
   $('gym-start').hidden = !goal || (gym.started && !gymFinished());
   const recent = (sessionHistory.gym || []).filter(entry =>
     entry.sets?.some(set => set.workoutId === workoutId || gymData.sets.some(record => record.workoutId === workoutId && record.sessionId === entry.id))).slice(0,2);
-  $('gym-comparison').innerHTML = recent.map(sessionTable).join('');
+  const comparison = $('gym-comparison');
+  const expanded = new Set([...comparison.querySelectorAll('details[open]')].map(panel => panel.dataset.session));
+  comparison.innerHTML = recent.map(sessionTable).join('');
+  for (const panel of comparison.children) panel.open = expanded.has(panel.dataset.session);
   $('gym-restart').hidden = !goal || !gym.counts.size || gymFinished();
   $('gym-exercises').innerHTML = items.map((item, index) => {
     const id = esc(item.id);

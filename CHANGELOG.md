@@ -1,5 +1,10 @@
 # Historial de Ritmo
 
+## En pruebas · Resúmenes desplegables
+
+- Última sesión y Sesión anterior empiezan cerradas. Cada cabecera muestra la fecha y permite consultar la tabla por separado o abrir ambas para comparar.
+- El modo entrenador queda en pausa.
+
 ## En pruebas · [b0526e9](https://github.com/NiznesCode/ritmo/commit/b0526e9)
 
 - Gimnasio muestra las dos sesiones más recientes del entrenamiento elegido. Cada tabla indica la fecha y una fila por serie con el resultado real y el peso.
