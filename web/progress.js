@@ -3,6 +3,7 @@
   const core = RitmoGym;
   let anchor = today(), applying = false, busy = false, retryTimer, connectionEpoch = 0;
   let account = null, accessBusy = false, mode = 'login';
+  let syncQueued = false;
   let saved = read('gym_firebase_sync', null);
   const configuration = window.RitmoConfig?.firebase;
   const cloud = configuration ? window.createRitmoCloud(configuration) : null;
@@ -96,7 +97,7 @@
       sessions:(sessionHistory.gym || []).map(s => ({id:s.id,title:s.title,date:s.date}))
     };
   }
-  function importSnapshot(value) {
+  function importSnapshot(value, preserveWorkout = false) {
     applying = true;
     try {
       // Save a complete local recovery copy before replacing any Gym data.
@@ -118,7 +119,8 @@
       Object.assign(gymData,data);
       sessionHistory.gym = history.gym;
       if (!workouts.some(w => w.id === workoutId)) workoutId = workouts[0]?.id || '';
-      resetGym(false); render();
+      if (!preserveWorkout) resetGym(false);
+      render();
     } finally { applying = false; }
   }
   function refreshConnection() {
@@ -135,9 +137,9 @@
   }
 
   async function syncNow(prefer = null) {
-    if (!ready() || busy) return;
-    if (training()) {
-      status('La sincronización se retomará al terminar la sesión de Gimnasio.');
+    if (!ready()) return;
+    if (busy) {
+      syncQueued = true;
       return;
     }
     busy = true;
@@ -146,13 +148,13 @@
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         let remote = await cloud.read(uid);
-        if (epoch !== connectionEpoch || training()) return;
+        if (epoch !== connectionEpoch) return;
         const cleanedRemote = core.cleanSnapshot(remote.snapshot);
         if (cleanedRemote !== remote.snapshot) {
           // Remove retired entries even when an unrelated routine has a merge conflict.
           try { remote = await cloud.save(uid,remote.revision,cleanedRemote); }
           catch (error) { if (error.status === 409) continue; throw error; }
-          if (epoch !== connectionEpoch || training()) return;
+          if (epoch !== connectionEpoch) return;
         }
         const local = snapshot();
         const merged = core.mergeSnapshots(core.cleanSnapshot(saved.base),local,remote.snapshot,prefer);
@@ -166,7 +168,7 @@
           try { stored = await cloud.save(uid,remote.revision,merged.snapshot); }
           catch (error) { if (error.status === 409) continue; throw error; }
         }
-        if (epoch !== connectionEpoch || training()) return;
+        if (epoch !== connectionEpoch) return;
         const current = snapshot();
         const latest = core.mergeSnapshots(local,current,stored.snapshot);
         if (latest.conflicts.length) {
@@ -174,7 +176,15 @@
           status('Se han editado rutinas mientras se sincronizaban. Revisa los cambios.');
           return;
         }
-        if (JSON.stringify(current) !== JSON.stringify(latest.snapshot)) importSnapshot(latest.snapshot);
+        if (JSON.stringify(current) !== JSON.stringify(latest.snapshot)) {
+          // A resumed workout with historical sets is not necessarily being used.
+          const preserveWorkout = (gym.engaged && training()) || gym.remaining > 0 || Boolean(activeGymTimer);
+          if (preserveWorkout && core.affectsWorkout(current, latest.snapshot, workoutId, gym.sessionId)) {
+            status('La sincronización se retomará al terminar la sesión de Gimnasio.');
+            return;
+          }
+          importSnapshot(latest.snapshot, preserveWorkout);
+        }
         saved.base = stored.snapshot;
         persistSyncState(saved);
         $('gym-sync-conflicts').hidden = true;
@@ -184,7 +194,13 @@
       status('Hay cambios nuevos en otro dispositivo. Vuelve a sincronizar.');
     } catch (error) {
       if (epoch === connectionEpoch) status(messageFor(error,'No se pudo sincronizar. Tus registros siguen en este dispositivo.'));
-    } finally { busy = false; }
+    } finally {
+      busy = false;
+      if (syncQueued) {
+        syncQueued = false;
+        queueSync();
+      }
+    }
   }
 
   function persistSyncState(value) {

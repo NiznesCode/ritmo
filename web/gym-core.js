@@ -104,6 +104,13 @@
     }
     return {snapshot:result, conflicts};
   }
-  root.RitmoGym = {dateKey, periodRange, shiftPeriod, summarize, weeklyText, emptySnapshot, mergeSnapshots,
+  function affectsWorkout(before, after, workoutId, sessionId) {
+    const workout = snapshot => snapshot.workouts.find(row => row.id === workoutId);
+    if (JSON.stringify(workout(before)) !== JSON.stringify(workout(after))) return true;
+    const sets = snapshot => snapshot.sets.filter(row => row.sessionId === sessionId)
+      .sort((a,b) => a.id.localeCompare(b.id));
+    return JSON.stringify(sets(before)) !== JSON.stringify(sets(after));
+  }
+  root.RitmoGym = {dateKey, periodRange, shiftPeriod, summarize, weeklyText, emptySnapshot, mergeSnapshots, affectsWorkout,
     isRemovedExercise, withoutRemovedExercises, cleanRoutines, cleanGymHistory, cleanSnapshot};
 })(globalThis);

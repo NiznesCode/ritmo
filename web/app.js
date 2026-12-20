@@ -410,7 +410,7 @@ function resetGym(newSession = false, discardRest = true) {
   for (const record of gymData.sets) {
     if (record.sessionId === sessionId) counts.set(record.exerciseId, (counts.get(record.exerciseId) || 0) + 1);
   }
-  gym = {started:newSession || counts.size > 0, sessionId, counts, remaining:0, running:false};
+  gym = {started:newSession || counts.size > 0, engaged:newSession, sessionId, counts, remaining:0, running:false};
   if (newSession && workoutId) {
     gymData.sessions[workoutId] = sessionId;
     write('gym_data', gymData);
@@ -527,6 +527,7 @@ function completeSet(form) {
     return;
   }
   Object.assign(gymData, updated);
+  gym.engaged = true;
   window.dispatchEvent(new CustomEvent('ritmo:gym-change'));
   gymDrafts.delete(gymDraftKey(item));
   if (item.type === 'time') {
@@ -946,11 +947,33 @@ function saveEditor(event) {
   render();
 }
 
-function deleteSelected(kind){const list=kind==='morning'?custom:workouts,id=kind==='morning'?customId:workoutId;const i=list.findIndex(x=>x.id===id);
-  if(!id || i<0) return;
-  const question = kind==='morning' ? '¿Eliminar la rutina «{0}»?' : '¿Eliminar «{0}»? Las series registradas seguirán en Estadísticas.';
-  if(!confirm(tr(question,list[i].name))) return;
-  list.splice(i,1);if(kind==='morning'){customId=list[0]?.id||'';write('routines',custom);resetMorning();}else{workoutId=list[0]?.id||'';write('workouts',workouts);resetGym();}render();}
+function deleteSelected(kind) {
+  const isMorning = kind === 'morning';
+  const list = isMorning ? custom : workouts;
+  const id = isMorning ? customId : workoutId;
+  const routine = list.find(entry => entry.id === id);
+  if (!routine) return;
+  const question = isMorning ? '¿Eliminar la rutina «{0}»?' : '¿Eliminar «{0}»? Las series registradas seguirán en Estadísticas.';
+  if (!confirm(tr(question,routine.name))) return;
+  const remaining = list.filter(entry => entry.id !== id);
+  try {
+    localStorage.setItem(isMorning ? 'ritmo_routines' : 'ritmo_workouts',JSON.stringify(remaining));
+  } catch {
+    alert(tr('No se pudieron guardar los cambios. Libera espacio y vuelve a intentarlo.'));
+    return;
+  }
+  if (isMorning) {
+    custom = remaining;
+    customId = remaining[0]?.id || '';
+    resetMorning();
+  } else {
+    workouts = remaining;
+    workoutId = remaining[0]?.id || '';
+    resetGym();
+    window.dispatchEvent(new CustomEvent('ritmo:gym-change'));
+  }
+  render();
+}
 
 document.querySelector('.tabs').onclick=e=>{const tab=e.target.closest('[data-tab]');if(tab)showTab(tab.dataset.tab);};
 document.querySelector('.shell').onclick = async event => {
@@ -978,7 +1001,12 @@ $('morning-length').onchange=()=>{settings.length=Number($('morning-length').val
 $('change-session').onclick=()=>{variation++;resetMorning();};$('custom-select').onchange=()=>{customId=$('custom-select').value;resetMorning();};
 $('new-routine').onclick=()=>openEditor('morning');$('edit-routine').onclick=()=>openEditor('morning',customId);$('delete-routine').onclick=()=>deleteSelected('morning');
 $('gym-start').onclick = () => resetGym(true);
-$('gym-select').onchange=()=>{workoutId=$('gym-select').value;resetGym();};$('gym-new').onclick=()=>openEditor('gym');$('gym-edit').onclick=()=>openEditor('gym',workoutId);$('gym-delete').onclick=()=>deleteSelected('gym');
+$('gym-select').onchange = () => {
+  workoutId = $('gym-select').value;
+  resetGym();
+  window.dispatchEvent(new Event('ritmo:gym-change'));
+};
+$('gym-new').onclick=()=>openEditor('gym');$('gym-edit').onclick=()=>openEditor('gym',workoutId);$('gym-delete').onclick=()=>deleteSelected('gym');
 $('gym-exercises').onclick = event => {
   if (event.target.closest('[data-set-timer]')) handleGymSetTimer(event);
   else handleGymAction(event);

@@ -1,5 +1,10 @@
 # Historial de Ritmo
 
+## En pruebas · Eliminación de entrenamientos
+
+- Los cambios de Gimnasio se envían a Firebase aunque el entrenamiento seleccionado tenga series pendientes. Se conservan las series registradas al eliminar un entrenamiento.
+- Los cambios recibidos que afectan a una sesión en curso esperan hasta que se pueda actualizar sin interrumpirla.
+
 ## En pruebas · Ajustes antes de Google Play
 
 - Gimnasio distingue el acceso a la cuenta del inicio de entrenamiento. Las confirmaciones identifican la rutina y se aclaran los errores de importación.
