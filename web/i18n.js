@@ -1,6 +1,10 @@
 'use strict';
 
 const translations = {
+  "Ejercicios guardados":["Saved exercises","已保存的动作","저장한 운동"],
+  "Añadir ejercicio guardado…":["Add saved exercise…","添加已保存的动作…","저장한 운동 추가…"],
+  "Serie":["Set","组","세트"],
+  "Resultado":["Result","完成情况","결과"],
   "Introduce un nombre de ejercicio válido.":["Enter a valid exercise name.","请输入有效的训练动作名称。","유효한 운동 이름을 입력하세요."],
   "Iniciar sesión":["Sign in","登录","로그인"],
   "Crear cuenta":["Create account","创建账户","계정 만들기"],

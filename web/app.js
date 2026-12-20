@@ -555,6 +555,30 @@ function completeSet(form) {
   renderGym();
 }
 
+function sessionTable(entry, index) {
+  const title = tr(index ? 'Sesión anterior' : 'Última sesión');
+  const date = new Date(entry.date).toLocaleString(language, {dateStyle:'medium', timeStyle:'short'});
+  const number = new Intl.NumberFormat(language);
+  const counts = new Map();
+  const rows = entry.sets.map(set => {
+    const key = set.exerciseId ?? set.exercise ?? set.name;
+    const ordinal = (counts.get(key) || 0) + 1;
+    counts.set(key, ordinal);
+    const result = set.seconds != null ? number.format(set.seconds) + ' s'
+      : set.reps == null ? '—' : tr('{0} rep.', number.format(set.reps));
+    const weight = set.weight == null ? '—' : number.format(set.weight);
+    return `<tr><th scope="row">${esc(set.name)}</th><td>${ordinal}</td><td>${result}</td><td>${weight}</td></tr>`;
+  });
+  const headers = ['Ejercicio', 'Serie', 'Resultado', 'Peso (kg)'];
+  return `<section class="gym-recap">
+    <h3 id="recap-${index}">${title} <small>${esc(date)}</small></h3>
+    <div class="gym-table-scroll"><table aria-labelledby="recap-${index}">
+      <thead><tr>${headers.map(label => '<th scope="col">' + tr(label) + '</th>').join('')}</tr></thead>
+      <tbody>${rows.join('')}</tbody>
+    </table></div>
+  </section>`;
+}
+
 function renderGym() {
   const item = gymItem();
   if (activeGymTimer && (!item || activeGymTimer.key !== gymDraftKey(item) ||
@@ -568,9 +592,7 @@ function renderGym() {
   $('gym-start').hidden = !goal || (gym.started && !gymFinished());
   const recent = (sessionHistory.gym || []).filter(entry =>
     entry.sets?.some(set => set.workoutId === workoutId || gymData.sets.some(record => record.workoutId === workoutId && record.sessionId === entry.id))).slice(0,2);
-  $('gym-comparison').innerHTML = recent.map((entry,index) =>
-    '<h3>' + tr(index ? 'Sesión anterior' : 'Última sesión') + '</h3><p>' +
-    esc(new Date(entry.date).toLocaleString(language)) + '</p><p>' + esc(historyDetails('gym',entry)) + '</p>').join('');
+  $('gym-comparison').innerHTML = recent.map(sessionTable).join('');
   $('gym-restart').hidden = !goal || !gym.counts.size || gymFinished();
   $('gym-exercises').innerHTML = items.map((item, index) => {
     const id = esc(item.id);
@@ -743,6 +765,52 @@ function handleGymAction(event) {
 function renderGymSelect() { $('gym-select').innerHTML=workouts.length?workouts.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join(''):`<option value="">${tr('Crea tu primer entrenamiento')}</option>`;if(!workouts.some(w=>w.id===workoutId))workoutId=workouts[0]?.id||'';$('gym-select').value=workoutId;$('gym-edit').disabled=$('gym-delete').disabled=!workoutId; }
 function render() { updateRepeatButtons();renderPom();renderCustomSelect();renderMorning();renderGymSelect();renderGym();$('preset-settings').hidden=mode!=='preset';$('custom-settings').hidden=mode!=='custom';document.querySelectorAll('[data-morning]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.morning===mode))); }
 
+// Templates keep the prescription, never the ID used to track a routine's sets.
+function rememberExercises(items) {
+  const saved = read('gym_library', []);
+  const library = new Map();
+  for (const item of [...(Array.isArray(saved) ? saved : []), ...items]) {
+    if (!item?.name || RitmoGym.isRemovedExercise(item.name)) continue;
+    const {name, sets, rest} = item;
+    const type = item.type === 'time' ? 'time' : 'reps';
+    const target = type === 'time' ? {seconds:item.seconds} : {reps:item.reps};
+    const template = {name, type, sets, rest, ...target};
+    const key = [name.trim().toLowerCase(), type, sets, rest, item.seconds ?? item.reps];
+    library.set(JSON.stringify(key), template);
+  }
+  const result = [...library.values()];
+  if (JSON.stringify(saved) !== JSON.stringify(result)) write('gym_library', result);
+  return result;
+}
+
+rememberExercises(workouts.flatMap(workout => workout.items));
+const savedExercises = document.createElement('select');
+savedExercises.setAttribute('aria-label', tr('Ejercicios guardados'));
+$('editor-rows').before(savedExercises);
+
+function prepareExercisePicker(kind) {
+  savedExercises.hidden = kind !== 'gym';
+  if (savedExercises.hidden) return;
+  const templates = rememberExercises(workouts.flatMap(workout => workout.items));
+  savedExercises.hidden = !templates.length;
+  savedExercises.setAttribute('aria-label', tr('Ejercicios guardados'));
+  savedExercises.replaceChildren(new Option(tr('Añadir ejercicio guardado…'), ''));
+  templates.sort((a,b) => a.name.localeCompare(b.name, language));
+  templates.forEach((item, index) => {
+    const target = item.type === 'time' ? item.seconds + ' s' : tr('{0} rep.', item.reps);
+    savedExercises.add(new Option(`${item.name} · ${item.sets} × ${target} · ${item.rest} s`, index));
+  });
+  savedExercises.onchange = () => {
+    if (!savedExercises.value) return;
+    const template = templates[Number(savedExercises.value)];
+    savedExercises.value = '';
+    const last = $('editor-rows').lastElementChild;
+    if (last && !last.dataset.id && [...last.querySelectorAll('input')].every(input => !input.value)) last.remove();
+    addRow(template);
+    $('editor-rows').lastElementChild.scrollIntoView({block:'nearest'});
+  };
+}
+
 function addRow(value = {}) {
   const row = document.createElement('div');
   row.className = 'editor-row';
@@ -810,6 +878,7 @@ function openEditor(kind, id = null, itemId = null) {
   $('editor-name').parentElement.hidden = single;
   $('add-row').hidden = single;
   $('editor-rows').replaceChildren();
+  prepareExercisePicker(kind);
   const items = single ? existing.items.filter(item => item.id === itemId) : existing?.items || [{}];
   items.forEach(addRow);
   $('editor').showModal();
@@ -869,6 +938,7 @@ function saveEditor(event) {
       }
     }
   }
+  if (!isMorning) rememberExercises(items);
   $('editor').close();
   render();
 }
@@ -981,6 +1051,7 @@ workoutFileInput.onchange = async () => {
     const merged = [...workouts,...additions];
     localStorage.setItem('ritmo_workouts',JSON.stringify(merged));
     workouts = merged;
+    rememberExercises(additions.flatMap(workout => workout.items));
     window.dispatchEvent(new CustomEvent('ritmo:gym-change'));
     workoutId = additions[0].id;
     resetGym();

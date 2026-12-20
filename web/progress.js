@@ -106,6 +106,7 @@
         throw error;
       }
       workouts = value.workouts;
+      rememberExercises(workouts.flatMap(workout => workout.items));
       Object.assign(gymData,data);
       sessionHistory.gym = history.gym;
       if (!workouts.some(w => w.id === workoutId)) workoutId = workouts[0]?.id || '';

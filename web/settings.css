@@ -195,6 +195,14 @@ input:focus, select:focus, button:focus-visible { outline-color: var(--ritmo-acc
 .gym-table-scroll th:first-child { min-width: 112px; overflow-wrap: anywhere; }
 .gym-table-scroll td:nth-child(n+3), .gym-table-scroll th:nth-child(n+3) { text-align: end; }
 .gym-table-scroll summary { cursor: pointer; }
+.gym-recap { margin-top: 20px; }
+.gym-recap h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px; }
+.gym-recap small { font-size: 12px; font-weight: 500; color: #64748b; }
+.gym-recap :is(th, td) { padding: 9px 5px; font-size: 12px; }
+.gym-recap .gym-table-scroll th:first-child { min-width: 70px; }
+.gym-recap tr > :nth-child(2) { text-align: center; }
+.gym-recap tbody tr:nth-child(even) { background: #f8fafc; }
+#editor-form > select { background-color: var(--ritmo-tint); color: var(--ritmo-text); text-overflow: ellipsis; }
 .gym-table-scroll ol { padding-inline-start: 19px; margin: 8px 0 0; font-weight: 400; }
 
 .gym-set-timer { margin-bottom: 12px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; }
