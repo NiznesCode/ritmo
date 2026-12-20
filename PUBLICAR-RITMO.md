@@ -1,6 +1,21 @@
-# Publicar Ritmo con Firebase y GitHub Pages
+# Publicar Ritmo
+
+## Google Play
+
+La web pública está en [ritmo.friendsinmotion.com](https://ritmo.friendsinmotion.com/) (OVH). El código se registra en [GitHub](https://github.com/NiznesCode/ritmo) y las cuentas y la sincronización de Gimnasio usan Firebase. Se ha comprobado el acceso y la sincronización de borrados en ambas direcciones con un móvil Android y la web pública.
+
+- [x] Compilar la versión de distribución de Android con `bundleRelease`. El paquete generado apunta a Android 16 (API 36) e incluye la versión de Ritmo con Mi cuenta y el selector de inicio de Despertar. [API objetivo](https://support.google.com/googleplay/android-developer/answer/11926878)
+- [ ] Firmar el AAB con la clave de subida y comprobarlo en el canal de pruebas internas. Volver a compilar el AAB cuando se incorporen los cambios de privacidad y cuenta. [Firma de aplicaciones](https://support.google.com/googleplay/android-developer/answer/9842756)
+- [ ] Publicar la política de privacidad de Ritmo en OVH y enlazarla desde Ajustes y Play Console. Incorporar la solicitud de eliminación de cuenta en la aplicación y en una página web pública. La eliminación debe cubrir la cuenta y sus datos asociados en Firebase. [Contenido de la aplicación](https://support.google.com/googleplay/android-developer/answer/9859455) · [Política de datos de usuario](https://support.google.com/googleplay/android-developer/answer/10144311)
+- [ ] Completar Seguridad de los datos, el acceso para revisión, la clasificación de contenido y la declaración de salud para la función de registro de actividad física. [Seguridad de los datos](https://support.google.com/googleplay/android-developer/answer/10787469) · [Declaración de salud](https://support.google.com/googleplay/android-developer/answer/14738291)
+- [ ] Preparar la ficha en español con descripción, icono, capturas y correo de soporte. Probar inicio de sesión, sincronización, temporizadores, avisos y eliminación de cuenta en el paquete distribuido por Play.
+- [ ] Consultar si Play Console exige una prueba cerrada. Para cuentas personales creadas después del 13 de noviembre de 2023, Google pide al menos 12 probadores inscritos durante 14 días consecutivos antes de solicitar el acceso a producción. [Requisitos de prueba](https://support.google.com/googleplay/android-developer/answer/14151465)
+
+## Configuración de la beta histórica
 
 El proyecto `ritmo-79f83` está en el plan Spark. Se registró la aplicación «Ritmo Web y Android», se habilitó el acceso con correo y contraseña y se creó Firestore Standard en Madrid. Las reglas de acceso por propietario están publicadas. La preparación local usa la configuración pública de esa aplicación desde `.env`.
+
+La beta web se publicó inicialmente en [GitHub Pages](https://niznescode.github.io/ritmo/). Las instrucciones de Pages documentan aquel despliegue. El dominio público actual de OVH también está autorizado en Firebase.
 
 ## Preparar el proyecto Firebase
 
