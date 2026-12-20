@@ -7,11 +7,10 @@
   let saved = read('gym_firebase_sync', null);
   const configuration = window.RitmoConfig?.firebase;
   const cloud = configuration ? window.createRitmoCloud(configuration) : null;
-  let syncMessage = '', accessMessage = '', syncTime;
-  function status(text, time) {
+  let syncMessage = '', accessMessage = '';
+  function status(text) {
     syncMessage = text;
-    syncTime = time;
-    $('gym-sync-status').textContent = tr(text, time?.toLocaleString(language));
+    $('gym-sync-status').textContent = tr(text);
   }
   function accessStatus(text) {
     accessMessage = text;
@@ -128,12 +127,21 @@
     $('gym-account-signed-out').hidden = Boolean(account);
     $('gym-account-signed-in').hidden = !account;
     $('gym-verification').hidden = !account || account.emailVerified;
-    $('gym-account-email').textContent = account ? (account.displayName || account.email) : '';
+    $('gym-services-title').textContent = tr(account ? 'Mi cuenta' : 'Sincronización de Gimnasio');
+    $('gym-account-name').textContent = account ? (account.displayName?.trim() || tr('Sin nombre de usuario')) : '';
+    $('gym-account-email').textContent = account?.email || '';
+    renderLastSync();
     $('gym-sync-now').hidden = !signedIn;
-    $('gym-account-open').textContent = tr(signedIn ? 'Mi cuenta' : 'Sincronizar con correo');
+    $('gym-account-open').textContent = tr(account ? 'Mi cuenta' : 'Sincronizar con correo');
     $('storage-status').textContent = tr(signedIn
       ? 'Gimnasio: sincronización activada. Despertar y Pomodoro: datos locales.'
       : 'Los datos se guardan en este dispositivo.');
+  }
+
+  function renderLastSync() {
+    const time = ready() && typeof saved.lastSyncedAt === 'number' ? new Date(saved.lastSyncedAt) : null;
+    const valid = time && Number.isFinite(time.getTime());
+    $('gym-account-last-sync').textContent = valid ? time.toLocaleString(language) : tr('Aún sin sincronizar');
   }
 
   async function syncNow(prefer = null) {
@@ -185,10 +193,12 @@
           }
           importSnapshot(latest.snapshot, preserveWorkout);
         }
-        saved.base = stored.snapshot;
-        persistSyncState(saved);
+        const next = {...saved,base:stored.snapshot,lastSyncedAt:Date.now()};
+        persistSyncState(next);
+        saved = next;
+        renderLastSync();
         $('gym-sync-conflicts').hidden = true;
-        status('Gimnasio sincronizado. {0}', new Date());
+        status('Gimnasio sincronizado.');
         return;
       }
       status('Hay cambios nuevos en otro dispositivo. Vuelve a sincronizar.');
@@ -237,6 +247,7 @@
   async function updateAccount(user) {
     connectionEpoch++;
     clearTimeout(retryTimer);
+    if (account?.uid !== user?.uid) status('');
     $('gym-sync-conflicts').hidden = true;
     account = user;
     if (user?.emailVerified) {
@@ -265,7 +276,7 @@
   window.addEventListener('ritmo:language', () => {
     refreshConnection();
     refreshSubmit();
-    status(syncMessage, syncTime);
+    status(syncMessage);
     accessStatus(accessMessage);
     renderPeriod();
   });

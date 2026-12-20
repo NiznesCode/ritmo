@@ -48,7 +48,7 @@
     </section>
     <section id="despertar" class="page" aria-labelledby="morning-title">
       <div class="intro"><div class="row"><div><h2 id="morning-title">Despertar</h2><p>Movilidad y estiramientos guiados.</p></div><span class="badge" id="streak">Racha: 0 días</span></div></div>
-      <div class="card"><div class="segmented" role="group" aria-label="Tipo de rutina"><button data-morning="preset">Preparadas</button><button data-morning="custom">Mis rutinas</button></div><div id="preset-settings" class="fields two"><label>Modalidad<select id="morning-mode"><option value="dinamica">Movilidad dinámica</option><option value="estatica">Estiramientos suaves</option></select></label><label>Duración<select id="morning-length"><option value="300">5 minutos</option><option value="600">10 minutos</option></select></label></div><div id="custom-settings" hidden><label>Rutina<select id="custom-select"></select></label><button id="new-routine" class="secondary">Crear rutina</button><button id="edit-routine" class="quiet">Editar</button><button id="delete-routine" class="quiet danger">Eliminar</button></div></div>
+      <div class="card"><div class="segmented" role="group" aria-label="Tipo de rutina"><button data-morning="custom" aria-pressed="true">Mis rutinas</button><button data-morning="preset" aria-pressed="false">Preparadas</button></div><div id="preset-settings" class="fields two" hidden><label>Modalidad<select id="morning-mode"><option value="dinamica">Movilidad dinámica</option><option value="estatica">Estiramientos suaves</option></select></label><label>Duración<select id="morning-length"><option value="300">5 minutos</option><option value="600">10 minutos</option></select></label></div><div id="custom-settings"><label>Rutina<select id="custom-select"></select></label><button id="new-routine" class="secondary">Crear rutina</button><button id="edit-routine" class="quiet">Editar</button><button id="delete-routine" class="quiet danger">Eliminar</button></div></div>
       <div class="row actions session-actions"><button type="button" class="secondary" id="morning-repeat" hidden>Repetir última sesión</button><button type="button" class="quiet" data-history="morning">Historial</button></div>
       <div id="morning-clock"></div>
       <div class="card" id="clock-alarm" hidden><h3>Alarma del móvil</h3><p class="muted" id="next-alarm"></p><button type="button" id="open-clock-alarm" class="secondary" aria-haspopup="dialog">Crear alarma en Reloj</button></div>
@@ -152,6 +152,11 @@
       <label class="timer-option"><input type="checkbox" id="exercise-countdown">Destacar los últimos tres segundos</label>
       <label class="timer-option"><input type="checkbox" id="timer-vibration">Vibrar al terminar un intervalo</label>
     </section>
+    <section aria-labelledby="morning-settings-title">
+      <h3 id="morning-settings-title">Despertar</h3>
+      <label for="morning-start-mode">Al abrir Despertar</label>
+      <select id="morning-start-mode"><option value="custom">Mis rutinas</option><option value="preset">Preparadas</option></select>
+    </section>
     <section aria-labelledby="appearance-title">
       <h3 id="appearance-title">Apariencia</h3>
       <label for="theme-select">Paleta</label>
@@ -192,7 +197,11 @@
         <button type="button" class="quiet" id="gym-local-only">Seguir solo en este dispositivo</button>
       </div>
       <div id="gym-account-signed-in" hidden>
-        <p id="gym-account-email"></p>
+        <dl class="gym-account-details">
+          <div><dt>Nombre de usuario</dt><dd id="gym-account-name"></dd></div>
+          <div><dt>Correo electrónico</dt><dd id="gym-account-email"></dd></div>
+          <div><dt>Última sincronización</dt><dd id="gym-account-last-sync"></dd></div>
+        </dl>
         <div id="gym-verification" hidden>
           <p>Confirma tu correo para sincronizar Gimnasio.</p>
           <button type="button" class="secondary" id="gym-verify-refresh" data-account-action>Ya he verificado mi correo</button>

@@ -15,16 +15,18 @@ const initial = {
 function device(local, cloud, workoutId, engaged) {
   return runInNewContext(syncFunction+`
     let busy = false, syncQueued = false, connectionEpoch = 0;
-    const saved = {base:initial}, account = {uid:'test'};
+    let saved = {base:initial};
+    const account = {uid:'test'};
     const gym = {engaged, sessionId:'session-'+workoutId, remaining:0};
     const activeGymTimer = null, ready = () => true, training = () => true;
     const snapshot = () => local;
     const persistSyncState = () => {};
+    const renderLastSync = () => {};
     let preserved, message;
     const status = text => { message = text; };
     const importSnapshot = (value, preserve) => { local = value; preserved = preserve; };
     const box = {}, $ = () => box;
-    ({syncNow, state:() => ({local, preserved, message}), endWorkout:() => {gym.engaged = false;}})
+    ({syncNow, state:() => ({local, preserved, message, lastSyncedAt:saved.lastSyncedAt}), endWorkout:() => {gym.engaged = false;}})
   `, {core:globalThis.RitmoGym, local, cloud, initial, workoutId, engaged});
 }
 
@@ -46,10 +48,12 @@ test('a deletion reaches another device during an unrelated workout and retains 
   assert.equal(remote.revision,2);
   assert.equal(JSON.stringify(web.state().local),JSON.stringify({...initial,workouts:[initial.workouts[1]]}));
   assert.equal(web.state().preserved,true);
+  assert.ok(Number.isFinite(web.state().lastSyncedAt));
 
   await active.syncNow();
   assert.equal(active.state().local.workouts.length,2);
   assert.match(active.state().message,/se retomará/);
+  assert.equal(active.state().lastSyncedAt,undefined);
   active.endWorkout();
   await active.syncNow();
   assert.equal(active.state().local.workouts.length,1);

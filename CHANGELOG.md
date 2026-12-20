@@ -1,5 +1,10 @@
 # Historial de Ritmo
 
+## En pruebas · Mi cuenta y Despertar
+
+- Mi cuenta muestra el nombre de usuario, el correo y la fecha de la última sincronización completada en el dispositivo.
+- Despertar muestra Mis rutinas a la izquierda y Preparadas a la derecha. La vista inicial se puede elegir en Ajustes.
+
 ## En pruebas · Eliminación de entrenamientos
 
 - Los cambios de Gimnasio se envían a Firebase aunque el entrenamiento seleccionado tenga series pendientes. Se conservan las series registradas al eliminar un entrenamiento.

@@ -10,8 +10,10 @@ const write = (key, value) => {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => `${Math.floor(s / 60).toString().padStart(2,'0')}:${(s % 60).toString().padStart(2,'0')}`;
-let section = 'gimnasio', mode = 'preset', variation = 0, audio = null;
+let section = 'gimnasio', variation = 0, audio = null;
 let settings = read('settings', {work:25, rest:5, cycles:4, morningMode:'dinamica', length:600});
+const morningStartMode = () => settings.morningStart === 'preset' ? 'preset' : 'custom';
+let mode = morningStartMode();
 let custom = read('routines', []), workouts = read('workouts', []);
 if (!Array.isArray(custom)) custom = [];
 if (!Array.isArray(workouts)) workouts = [];
@@ -290,7 +292,21 @@ function restoreActive() {
   }
 }
 function today(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function showTab(tab) { if(!['pomodoro','despertar','gimnasio'].includes(tab)) return; if(section!==tab) { [pom,morning,gym].forEach(pause); if(section==='gimnasio') stopGymSetTimer(); } section=tab; document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab))); document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===tab)); render(); }
+function showTab(tab) {
+  if (!['pomodoro','despertar','gimnasio'].includes(tab)) return;
+  if (section !== tab) {
+    [pom,morning,gym].forEach(pause);
+    if (section === 'gimnasio') stopGymSetTimer();
+    if (tab === 'despertar' && mode !== morningStartMode() && (!morning.sessionId || morning.done)) {
+      mode = morningStartMode();
+      resetMorning();
+    }
+  }
+  section = tab;
+  document.querySelectorAll('[data-tab]').forEach(button => button.setAttribute('aria-selected',String(button.dataset.tab === tab)));
+  document.querySelectorAll('.page').forEach(page => page.classList.toggle('active',page.id === tab));
+  render();
+}
 
 function resetPom() {
   if (pom?.running || pom?.nativeToken) window.ritmoAlerts?.cancel();
@@ -993,7 +1009,20 @@ document.querySelector('.shell').onclick = async event => {
   else start(timer);
   render();
 };
-document.querySelectorAll('[data-morning]').forEach(b=>b.onclick=()=>{pause(morning);mode=b.dataset.morning;resetMorning();render();});
+document.querySelectorAll('[data-morning]').forEach(button => {
+  button.onclick = () => {
+    if (mode === button.dataset.morning) return;
+    pause(morning);
+    mode = button.dataset.morning;
+    resetMorning();
+    render();
+  };
+});
+$('morning-start-mode').value = morningStartMode();
+$('morning-start-mode').onchange = event => {
+  settings.morningStart = event.target.value;
+  write('settings',settings);
+};
 for(const [id,key,min,max] of [['work-min','work',1,180],['break-min','rest',1,60],['cycles','cycles',1,20]]){$(id).value=settings[key];$(id).onchange=()=>{settings[key]=safe($(id).value,min,max,settings[key]);$(id).value=settings[key];write('settings',settings);};}
 $('pom-reset').onclick=resetPom;$('morning-mode').value=settings.morningMode;$('morning-length').value=String(settings.length);
 $('morning-mode').onchange=()=>{settings.morningMode=$('morning-mode').value;variation=0;write('settings',settings);resetMorning();};

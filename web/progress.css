@@ -16,6 +16,9 @@
 #gym-services input[type=email], #gym-access-code { margin-bottom:12px; }
 #gym-services form input { margin-bottom:12px; }
 #gym-account-email { overflow-wrap:anywhere; }
+.gym-account-details { display:grid; gap:10px; margin-block:12px; }
+.gym-account-details dt { font-weight:600; }
+.gym-account-details dd { margin:2px 0 0; overflow-wrap:anywhere; }
 #welcome-dialog p { line-height:1.55; }
 #gym-account-open { font-size:12px; }
 #gym-sync-status { white-space:pre-line; }
