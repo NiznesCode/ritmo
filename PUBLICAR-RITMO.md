@@ -36,12 +36,12 @@ La versión pública usa el correo de Firebase para verificar cuentas y recupera
 
 El proyecto `ritmo-79f83` está en el plan Spark. Se registró la aplicación «Ritmo Web y Android», se habilitó el acceso con correo y contraseña y se creó Firestore Standard en Madrid. Las reglas de acceso por propietario están publicadas. La preparación local usa la configuración pública de esa aplicación desde `.env`.
 
-La beta web se publicó inicialmente en [GitHub Pages](https://niznescode.github.io/ritmo/). Las instrucciones de Pages documentan aquel despliegue. El dominio público actual de OVH también está autorizado en Firebase.
+La beta de GitHub Pages se retiró después de publicar y comprobar el aviso de traslado. El repositorio conserva el código, el historial y un enlace permanente a [la web oficial de OVH](https://ritmo.friendsinmotion.com/). Sigue pendiente quitar `niznescode.github.io` de [Dominios autorizados de Firebase Authentication](https://console.firebase.google.com/project/ritmo-79f83/authentication/settings). La web oficial usa `ritmo.friendsinmotion.com`.
 
 ## Preparar el proyecto Firebase
 
 1. Crea un proyecto en el plan Spark y añade una aplicación web en la configuración del proyecto.
-2. En Authentication, activa Correo electrónico/contraseña. En las plantillas, revisa los mensajes de verificación y recuperación. En Dominios autorizados, añade el dominio de GitHub Pages, por ejemplo `niznescode.github.io`.
+2. En Authentication, activa Correo electrónico/contraseña. En las plantillas, revisa los mensajes de verificación y recuperación. En Dominios autorizados, añade `ritmo.friendsinmotion.com`.
 3. Crea una base Cloud Firestore en modo nativo. Publica [firestore.rules](firestore.rules) y [firestore.indexes.json](firestore.indexes.json) con `npx firebase-tools deploy --only firestore --project ID_DEL_PROYECTO`. Ejecuta antes `npx firebase-tools login` si la CLI solicita autenticarte. La app solo puede leer y escribir el documento de Gimnasio de su propia cuenta con el correo verificado.
 4. Copia de la configuración de la aplicación web los campos públicos `apiKey`, `authDomain`, `projectId` y `appId`. Usa estos mismos valores en web y Android. El archivo `.env.example` muestra el formato.
 
@@ -49,7 +49,7 @@ Guías oficiales de [inicio con Firebase para web](https://firebase.google.com/d
 
 ## Publicar la web
 
-En un repositorio público, GitHub Pages está disponible con GitHub Free. En Settings → Pages, selecciona GitHub Actions. En Settings → Secrets and variables → Actions → Variables, crea `RITMO_FIREBASE_CONFIG` con los cuatro campos públicos en un objeto JSON. Ejecuta el flujo **Publicar Ritmo** desde Actions. Este flujo publica solo `dist/pages` y comprueba que la configuración de Firebase esté presente. [Guía de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+Para publicar la web, prepara la compilación con la configuración del proyecto Firebase y sube el contenido de `dist/pages` a la carpeta de Ritmo en OVH. Conserva el [archivo de redirección y cabeceras](deploy/ovh/.htaccess) de ese subdominio. GitHub conserva el código y el historial de cambios.
 
 Para preparar la web localmente, ejecuta `npm ci` y `npm run build:pages`. Una compilación local sin configuración de Firebase permite utilizar Ritmo en el navegador sin cuenta.
 
