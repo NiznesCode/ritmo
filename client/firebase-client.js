@@ -2,9 +2,10 @@ import {initializeApp} from 'firebase/app';
 import {
   initializeAuth, browserLocalPersistence, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail,
-  updateProfile, onAuthStateChanged, reload, signOut, connectAuthEmulator
+  updateProfile, onAuthStateChanged, reload, signOut, connectAuthEmulator,
+  deleteUser, EmailAuthProvider, reauthenticateWithCredential
 } from 'firebase/auth';
-import {getFirestore, doc, getDoc, runTransaction, connectFirestoreEmulator} from 'firebase/firestore/lite';
+import {getFirestore, doc, getDoc, runTransaction, writeBatch, connectFirestoreEmulator} from 'firebase/firestore/lite';
 
 export function createRitmoCloud(configuration, {emulator, appName} = {}) {
   const app = initializeApp(configuration,appName);
@@ -50,6 +51,27 @@ export function createRitmoCloud(configuration, {emulator, appName} = {}) {
       return user;
     },
     logout: () => signOut(auth),
+    async deleteAccount(uid,password) {
+      const user = auth.currentUser;
+      if (!user?.email || user.uid !== uid) throw new Error('Vuelve a iniciar sesión para eliminar tu cuenta.');
+      await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,password));
+      await user.getIdToken(true);
+      if (auth.currentUser !== user) throw new Error('Vuelve a iniciar sesión para eliminar tu cuenta.');
+
+      // Remove the Gym data and block writes from all other sessions atomically.
+      const batch = writeBatch(database);
+      batch.set(doc(database,'closedGymAccounts',uid),{closed:true});
+      batch.delete(doc(database,'gymAccounts',uid));
+      await batch.commit();
+      try {
+        await deleteUser(user);
+      } catch (error) {
+        // A retry can safely repeat the Firestore batch before deleting the login.
+        if (error.code !== 'auth/user-not-found') {
+          throw Object.assign(new Error('Los datos de Gimnasio en Firebase se han eliminado. Vuelve a intentar eliminar la cuenta.'),{cloudDataDeleted:true});
+        }
+      }
+    },
     async read(uid) { return decode(await getDoc(gymDocument(uid))); },
     async save(uid,revision,snapshot) {
       const reference = gymDocument(uid);

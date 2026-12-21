@@ -209,6 +209,16 @@
         </div>
         <button type="button" class="quiet" id="gym-disconnect" data-account-action>Cerrar sesión</button>
         <button type="button" class="quiet" id="gym-sync-now">Sincronizar ahora</button>
+        <button type="button" class="quiet danger" id="gym-delete-account" data-account-action aria-controls="gym-delete-account-form" aria-expanded="false">Eliminar cuenta</button>
+        <form id="gym-delete-account-form" hidden>
+          <p>Se eliminarán tu cuenta y los datos de Gimnasio guardados en Firebase. Las copias locales seguirán en tus dispositivos. Esta acción es irreversible.</p>
+          <label for="gym-delete-password">Confirma tu contraseña</label>
+          <input id="gym-delete-password" type="password" autocomplete="current-password" maxlength="128" required>
+          <div class="row">
+            <button type="button" class="quiet" id="gym-delete-account-cancel" data-account-action>Cancelar</button>
+            <button type="submit" class="quiet danger" data-account-action>Eliminar cuenta definitivamente</button>
+          </div>
+        </form>
       </div>
       <p class="muted" id="gym-access-status" role="status"></p>
       <p id="gym-sync-status" class="muted" role="status"></p>

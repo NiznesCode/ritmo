@@ -4,6 +4,7 @@
   let anchor = today(), applying = false, busy = false, retryTimer, connectionEpoch = 0;
   let account = null, accessBusy = false, mode = 'login';
   let syncQueued = false;
+  let deletingAccount = false, closingUid = null;
   let saved = read('gym_firebase_sync', null);
   const configuration = window.RitmoConfig?.firebase;
   const cloud = configuration ? window.createRitmoCloud(configuration) : null;
@@ -17,7 +18,8 @@
     $('gym-access-status').textContent = tr(text);
   }
   const training = () => gym?.started && !gymFinished();
-  const ready = () => Boolean(account?.emailVerified && saved?.uid === account.uid && saved?.projectId === cloud?.projectId);
+  const ready = () => Boolean(account?.emailVerified && account.uid !== closingUid
+    && saved?.uid === account.uid && saved?.projectId === cloud?.projectId);
 
   function applyPeriod() {
     const mode = $('gym-period-mode').value;
@@ -145,7 +147,7 @@
   }
 
   async function syncNow(prefer = null) {
-    if (!ready()) return;
+    if (deletingAccount || !ready()) return;
     if (busy) {
       syncQueued = true;
       return;
@@ -218,7 +220,7 @@
   }
 
   function queueSync() {
-    if (applying || !ready()) return;
+    if (applying || deletingAccount || !ready()) return;
     clearTimeout(retryTimer);
     retryTimer = setTimeout(syncNow,1200);
   }
@@ -247,7 +249,10 @@
   async function updateAccount(user) {
     connectionEpoch++;
     clearTimeout(retryTimer);
-    if (account?.uid !== user?.uid) status('');
+    if (account?.uid !== user?.uid) {
+      status('');
+      showDeleteAccount(false);
+    }
     $('gym-sync-conflicts').hidden = true;
     account = user;
     if (user?.emailVerified) {
@@ -361,6 +366,57 @@
     showMode('login');
     status('Sesión cerrada. Tus rutinas y sesiones siguen en este dispositivo.');
   });
+  function showDeleteAccount(open) {
+    $('gym-delete-account-form').hidden = !open;
+    $('gym-delete-account').setAttribute('aria-expanded',String(open));
+    if (open) $('gym-delete-password').focus();
+    else $('gym-delete-password').value = '';
+  }
+  $('gym-delete-account').onclick = () => {
+    accessStatus('');
+    showDeleteAccount(true);
+  };
+  $('gym-delete-account-cancel').onclick = () => {
+    showDeleteAccount(false);
+    $('gym-delete-account').focus();
+  };
+  $('settings-dialog').addEventListener('close', () => showDeleteAccount(false));
+  $('gym-delete-account-form').onsubmit = event => {
+    event.preventDefault();
+    accountAction(async () => {
+      if (!account) return;
+      const {uid} = account;
+      const password = $('gym-delete-password').value;
+      $('gym-delete-password').value = '';
+      deletingAccount = true;
+      connectionEpoch++;
+      clearTimeout(retryTimer);
+      status('');
+      try {
+        await cloud.deleteAccount(uid,password);
+      } catch (error) {
+        if (error.cloudDataDeleted) closingUid = uid;
+        accessStatus(error.cloudDataDeleted ? error.message
+          : ['auth/invalid-credential','auth/wrong-password','auth/invalid-login-credentials'].includes(error.code)
+            ? 'La contraseña no es correcta.'
+            : error.code === 'auth/network-request-failed'
+              ? 'Comprueba tu conexión e inténtalo otra vez.'
+              : 'No se pudo completar la eliminación. Inténtalo de nuevo.');
+        return;
+      } finally {
+        deletingAccount = false;
+        refreshConnection();
+        queueSync();
+      }
+      if (saved?.uid === uid && saved?.projectId === cloud.projectId) {
+        localStorage.removeItem('ritmo_gym_firebase_sync');
+        saved = null;
+      }
+      showDeleteAccount(false);
+      showMode('login');
+      accessStatus('Se han eliminado tu cuenta y tus datos de Gimnasio de Firebase.');
+    });
+  };
   $('gym-sync-now').onclick = () => syncNow();
   $('gym-conflict-local').onclick = () => syncNow('local');
   $('gym-conflict-remote').onclick = () => syncNow('remote');

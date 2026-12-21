@@ -15,6 +15,7 @@ const initial = {
 function device(local, cloud, workoutId, engaged) {
   return runInNewContext(syncFunction+`
     let busy = false, syncQueued = false, connectionEpoch = 0;
+    let deletingAccount = false;
     let saved = {base:initial};
     const account = {uid:'test'};
     const gym = {engaged, sessionId:'session-'+workoutId, remaining:0};

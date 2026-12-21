@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,connectAuthEmulator,signInWithEmailAndPassword} from 'firebase/auth';
-import {getFirestore,connectFirestoreEmulator,doc,getDoc,setDoc} from 'firebase/firestore/lite';
+import {getFirestore,connectFirestoreEmulator,doc,getDoc,setDoc,deleteDoc} from 'firebase/firestore/lite';
 import {createRitmoCloud} from '../client/firebase-client.js';
 
 const projectId = 'demo-ritmo';
@@ -47,4 +47,27 @@ const stranger=await signInWithEmailAndPassword(auth,outsiderEmail,password);
 const protectedDoc=doc(database,'gymAccounts',user.uid);
 await assert.rejects(getDoc(protectedDoc),{code:'permission-denied'});
 await assert.rejects(setDoc(doc(database,'gymAccounts',stranger.user.uid),{revision:1,payload:'{}'}),{code:'permission-denied'});
+await assert.rejects(deleteDoc(protectedDoc),{code:'permission-denied'});
+await assert.rejects(setDoc(doc(database,'closedGymAccounts',user.uid),{closed:true}),{code:'permission-denied'});
+
+await first.login(email,password);
+await assert.rejects(first.deleteAccount(user.uid,'wrong-password'));
+assert.deepEqual((await first.read(user.uid)).snapshot,updated);
+await assert.rejects(first.deleteAccount(stranger.user.uid,password));
+await first.deleteAccount(user.uid,password);
+await assert.rejects(first.login(email,password));
+await assert.rejects(second.save(user.uid,0,updated));
+
+// Inspect the emulator as owner to distinguish a deleted document from one hidden by rules.
+const documents = 'http://127.0.0.1:8080/v1/projects/'+projectId+'/databases/(default)/documents/';
+const inspect = path => fetch(documents+path,{headers:{Authorization:'Bearer owner'}});
+assert.equal((await inspect('gymAccounts/'+user.uid)).status,404);
+const closure=await inspect('closedGymAccounts/'+user.uid);
+assert.equal(closure.status,200);
+assert.deepEqual((await closure.json()).fields,{closed:{booleanValue:true}});
+
+// An account that has not verified its email can also be deleted.
+await other.deleteAccount(stranger.user.uid,password);
+await assert.rejects(other.login(outsiderEmail,password));
 console.log('Firebase: verificación, recuperación de datos entre sesiones, revisiones y aislamiento comprobados.');
+console.log('Firebase: borrado de cuenta y documento, rechazo de contraseña errónea y bloqueo de escrituras posteriores comprobados.');

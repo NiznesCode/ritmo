@@ -1,5 +1,10 @@
 # Historial de Ritmo
 
+## En pruebas · Eliminación de cuenta
+
+- Mi cuenta permite eliminar el acceso y el documento de Gimnasio guardado en Firebase tras confirmar la contraseña. Las copias locales se conservan.
+- Firestore conserva solo un indicador de cierre bajo el identificador de la cuenta para impedir que otra sesión vuelva a crear el documento eliminado.
+
 ## En pruebas · Mi cuenta y Despertar
 
 - Mi cuenta muestra el nombre de usuario, el correo y la fecha de la última sincronización completada en el dispositivo.

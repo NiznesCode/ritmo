@@ -1,6 +1,14 @@
 'use strict';
 
 const translations = {
+  "Eliminar cuenta":["Delete account","删除账号","계정 삭제"],
+  "Eliminar cuenta definitivamente":["Permanently delete account","永久删除账号","계정 영구 삭제"],
+  "Confirma tu contraseña":["Confirm your password","确认密码","비밀번호 확인"],
+  "Se eliminarán tu cuenta y los datos de Gimnasio guardados en Firebase. Las copias locales seguirán en tus dispositivos. Esta acción es irreversible.":["Your account and Gym data stored in Firebase will be deleted. Local copies will remain on your devices. This cannot be undone.","你的账号以及保存在 Firebase 中的健身数据将被删除。本地副本会保留在你的设备上。此操作无法撤销。","계정과 Firebase에 저장된 운동 데이터가 삭제됩니다. 기기에 저장된 사본은 유지됩니다. 이 작업은 되돌릴 수 없습니다."],
+  "La contraseña no es correcta.":["The password is incorrect.","密码不正确。","비밀번호가 올바르지 않습니다."],
+  "No se pudo completar la eliminación. Inténtalo de nuevo.":["Could not finish deleting the account. Try again.","未能完成删除。请重试。","계정 삭제를 완료하지 못했습니다. 다시 시도하세요."],
+  "Los datos de Gimnasio en Firebase se han eliminado. Vuelve a intentar eliminar la cuenta.":["Gym data in Firebase was deleted. Try deleting the account again.","Firebase 中的健身数据已删除。请重试删除账号。","Firebase의 운동 데이터가 삭제되었습니다. 계정 삭제를 다시 시도하세요."],
+  "Se han eliminado tu cuenta y tus datos de Gimnasio de Firebase.":["Your account and Gym data were deleted from Firebase.","你的账号和健身数据已从 Firebase 中删除。","계정과 운동 데이터가 Firebase에서 삭제되었습니다."],
   "Vuelve a iniciar sesión con tu correo verificado.":["Sign in again with your verified email.","请用已验证的邮箱重新登录。","인증한 이메일로 다시 로그인하세요."],
   "El historial supera el tamaño de sincronización de esta versión. Puedes exportar una copia de Gimnasio.":["History is too large to sync in this version. You can export a copy of your Gym data.","历史记录超出此版本的同步大小限制。你可以导出健身数据副本。","기록이 이 버전의 동기화 용량을 초과했습니다. 운동 데이터 사본을 내보낼 수 있습니다."],
   "Contacto":["Contact","联系方式","문의"],
