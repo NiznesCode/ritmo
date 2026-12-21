@@ -12,6 +12,8 @@
 | Reintentos de sincronización | OVH y Firebase Emulator | Los scripts de sincronización y caché que sirve OVH coinciden con la entrega. Se comprobaron los dominios autorizados y la CSP de Firebase. Pasaron 17 pruebas automáticas y la suite de Firebase con cuentas ficticias. Falta repetir con una sesión web de Ritmo en producción. |
 | Paquete de distribución | AAB preliminar sin firmar | Se inspeccionaron los permisos, el identificador, la API objetivo y los recursos. La compilación no contiene bibliotecas nativas. |
 | Android disponible | V2041, Android 13, API 33 | Android confirmó la instalación de Ritmo 1.0.2, código 3, con el permiso de notificaciones concedido. No se pulsaron alarmas ni se cambió la red o el ahorro de batería. |
+| Instalación y apertura desde Google Play | Canal de prueba interna, Ritmo 1.0.2, código 3 | El titular instaló la app desde Google Play y confirmó que abrió correctamente. |
+| Regresión de código | `npm test` y `npm run check` | Pasaron las 17 pruebas automáticas y la comprobación de sintaxis y recursos web tras la confirmación de la instalación. |
 | Segundo entorno Android | Emulador de API 37 | No arrancó. Falta el controlador de aceleración de Android Emulator en Windows. |
 | Consumo | Firestore en producción, plan Spark | El intervalo mostrado del 20 de diciembre a las 09:00 al 21 de diciembre a las 08:00, UTC+1, registró 66 lecturas y 6 escrituras. Repetir durante la beta y revisar alertas si se amplía el uso. |
 | Clave del navegador | Console de Google Cloud | La fila de la clave de Firebase muestra una lista de 25 API permitidas. Queda revisar las API concretas y las restricciones por aplicación antes de estrecharlas. |
@@ -25,3 +27,13 @@
 5. Repetir en otra versión de Android. Tomar capturas de las tres secciones con datos ficticios. Para probar una actualización de Play, partir de una versión anterior instalada desde Play con la misma firma.
 
 La app de depuración y la distribuida por Play pueden tener firmas distintas. Conserva la instalación de uso diario hasta disponer de una copia verificada y de un dispositivo o entorno de pruebas apropiado.
+
+## Recorridos para la prueba interna
+
+| Recorrido | Qué probar | Resultado esperado |
+|---|---|---|
+| Gimnasio | Con una rutina ficticia, anotar una serie, activar modo avión y volver a abrir Ritmo. Desactivar modo avión y consultar la web si se está usando una cuenta de prueba. | La serie y el estado del entrenamiento se recuperan. Al volver la conexión, el registro aparece una sola vez en la web. |
+| Pomodoro y Despertar | Iniciar un intervalo breve y bloquear la pantalla hasta que termine. Apuntar si estaban concedidos los permisos de avisos y alarmas. | El temporizador termina en el momento previsto y emite el aviso según los permisos y ajustes del móvil. |
+| Cuenta | Registrar una cuenta ficticia con un correo accesible, verificarlo y usar «Olvidé mi contraseña». | Llegan ambos correos y la nueva contraseña permite volver a entrar. |
+
+Para cada incidencia, anotar el modelo del móvil, la versión de Android, el recorrido, los pasos y el resultado. Si se adjunta una captura, ocultar los correos y datos personales.

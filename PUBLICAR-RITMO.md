@@ -13,7 +13,8 @@ La [ficha de Google Play](FICHA-GOOGLE-PLAY.md) incluye las descripciones en los
 - [x] Crear la ficha de Ritmo en la cuenta de desarrollador existente.
 - [x] Subir el AAB firmado con `ritmo.friendsinmotion.com` y añadir probadores al canal interno. Play Console aceptó el archivo.
 - [x] Activar la versión 1.0.2 (código 3) en el canal interno y compartir el enlace con los probadores. El titular confirmó ambos pasos.
-- [ ] Comprobar que un probador puede unirse, instalar Ritmo desde Google Play y abrir la app. [Prueba interna de Google Play](https://support.google.com/googleplay/android-developer/answer/9845334)
+- [x] Comprobar la instalación desde Google Play. El titular instaló Ritmo 1.0.2 (código 3) y confirmó que abrió correctamente. [Prueba interna de Google Play](https://support.google.com/googleplay/android-developer/answer/9845334)
+- [ ] Revisar el informe previo al lanzamiento del código 3 cuando Play Console lo muestre. Anotar los fallos de estabilidad, rendimiento y accesibilidad junto con los resultados de la [prueba en móviles](PRUEBAS-PUBLICACION.md). [Informe previo al lanzamiento](https://support.google.com/googleplay/android-developer/answer/9842757?hl=es)
 - [x] Implementar y probar la eliminación en Mi cuenta con los emuladores. Publicar y verificar las reglas de producción en Firebase `ritmo-79f83`. El cierre conserva un indicador técnico por identificador de cuenta para bloquear nuevas escrituras de sesiones anteriores.
 - [x] Preparar y enlazar desde Ajustes la política de privacidad y la página pública para eliminar la cuenta desde un navegador.
 - [x] Publicar y verificar sin iniciar sesión la [política de privacidad](https://ritmo.friendsinmotion.com/privacidad.html) y la [página de eliminación de cuenta](https://ritmo.friendsinmotion.com/eliminar-cuenta.html) en OVH.

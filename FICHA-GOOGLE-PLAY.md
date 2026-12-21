@@ -71,7 +71,7 @@ Ritmo는 일상에 필요한 세 가지 도구를 한 앱에 담았습니다. �
 
 ## Revisión del paquete Android
 
-Play Console aceptó el AAB firmado `ritmo-1.0.2-3-play-firmado.aab`. Usa `ritmo.friendsinmotion.com`, `versionName 1.0.2`, `versionCode 3`, API mínima 24 y API objetivo 36. El titular confirmó que la prueba interna está activa y que compartió el enlace con los probadores. Queda comprobar una instalación desde Google Play.
+Play Console aceptó el AAB firmado `ritmo-1.0.2-3-play-firmado.aab`. Usa `ritmo.friendsinmotion.com`, `versionName 1.0.2`, `versionCode 3`, API mínima 24 y API objetivo 36. El titular compartió el enlace de prueba interna, instaló Ritmo desde Google Play y confirmó que abrió correctamente.
 
 Esta versión tiene `minifyEnabled false` y el AAB no contiene archivo de desofuscación. El aviso de Play Console sobre R8 o ProGuard no requiere subir un archivo para esta compilación. [Ayuda sobre desofuscación](https://support.google.com/googleplay/android-developer/answer/9848633)
 
@@ -94,7 +94,7 @@ El paquete no contiene bibliotecas nativas. El manifiesto permite las copias del
 1. Abrir Play Console con la cuenta de desarrollador existente. Comprobar la verificación y si ya hay una ficha de Ritmo. El correo público de soporte se configura por separado en los detalles de contacto de la ficha.
 2. Confirmar el responsable legal, la categoría, el público, los países y el precio. Incorporar privacidad y eliminación al apartado de contenido.
 3. Crear la ficha de Ritmo como aplicación en español. Al subir el AAB de prueba interna, usar Play App Signing con la clave de firma que genera Google. La clave de subida ya firmó el archivo que recibe Play.
-4. Con la versión 1.0.2 activa en **Pruebas → Prueba interna** y el enlace compartido, verificar una instalación desde Google Play. Repetir las pruebas con la app distribuida por Play y preparar las capturas Android con datos ficticios.
+4. Con la instalación inicial confirmada, repetir las [pruebas Android](PRUEBAS-PUBLICACION.md) con la versión distribuida por Play y preparar las capturas con datos ficticios.
 5. Si la cuenta personal está sujeta al requisito de pruebas cerradas, mantener al menos 12 probadores inscritos durante 14 días consecutivos antes de solicitar producción.
 
 [Alta de desarrollador](https://support.google.com/googleplay/android-developer/answer/6112435) · [Firma](https://support.google.com/googleplay/android-developer/answer/9842756) · [Requisitos de prueba](https://support.google.com/googleplay/android-developer/answer/14151465)
