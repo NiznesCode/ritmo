@@ -11,7 +11,8 @@ La [ficha de Google Play](FICHA-GOOGLE-PLAY.md) incluye las descripciones en los
 - [x] Compilar la versión de distribución de Android con `bundleRelease`. El paquete generado apunta a Android 16 (API 36) e incluye la versión de Ritmo con Mi cuenta y el selector de inicio de Despertar. [API objetivo](https://support.google.com/googleplay/android-developer/answer/11926878)
 - [x] Recompilar y firmar el AAB de prueba interna con la clave de subida. Se verificaron localmente la firma y el certificado del AAB 1.0.2, código 3. [Firma de aplicaciones](https://support.google.com/googleplay/android-developer/answer/9842756)
 - [x] Crear la ficha de Ritmo en la cuenta de desarrollador existente.
-- [ ] Subir el AAB firmado con `ritmo.friendsinmotion.com` y comprobar la instalación desde el canal de pruebas internas. [Prueba interna de Google Play](https://support.google.com/googleplay/android-developer/answer/9845334)
+- [x] Subir el AAB firmado con `ritmo.friendsinmotion.com` y añadir probadores al canal interno. Play Console aceptó el archivo.
+- [ ] Confirmar que la versión está disponible y comprobar la instalación con el enlace de la prueba interna. [Prueba interna de Google Play](https://support.google.com/googleplay/android-developer/answer/9845334)
 - [x] Implementar y probar la eliminación en Mi cuenta con los emuladores. Publicar y verificar las reglas de producción en Firebase `ritmo-79f83`. El cierre conserva un indicador técnico por identificador de cuenta para bloquear nuevas escrituras de sesiones anteriores.
 - [x] Preparar y enlazar desde Ajustes la política de privacidad y la página pública para eliminar la cuenta desde un navegador.
 - [x] Publicar y verificar sin iniciar sesión la [política de privacidad](https://ritmo.friendsinmotion.com/privacidad.html) y la [página de eliminación de cuenta](https://ritmo.friendsinmotion.com/eliminar-cuenta.html) en OVH.

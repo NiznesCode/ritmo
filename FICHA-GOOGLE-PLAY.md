@@ -71,7 +71,9 @@ Ritmo는 일상에 필요한 세 가지 도구를 한 앱에 담았습니다. �
 
 ## Revisión del paquete Android
 
-El AAB firmado para la ficha de Play Console usa `ritmo.friendsinmotion.com`, `versionName 1.0.2`, `versionCode 3`, API mínima 24 y API objetivo 36. El archivo `ritmo-1.0.2-3-play-firmado.aab` se verificó localmente. El AAB anterior, con `com.juancarniz.ritmo`, corresponde al identificador de desarrollo y fue rechazado por esta ficha.
+Play Console aceptó el AAB firmado `ritmo-1.0.2-3-play-firmado.aab`. Usa `ritmo.friendsinmotion.com`, `versionName 1.0.2`, `versionCode 3`, API mínima 24 y API objetivo 36. Los probadores internos ya están añadidos. Queda confirmar la disponibilidad de la versión e instalarla desde el enlace de prueba.
+
+Esta versión tiene `minifyEnabled false` y el AAB no contiene archivo de desofuscación. El aviso de Play Console sobre R8 o ProGuard no requiere subir un archivo para esta compilación. [Ayuda sobre desofuscación](https://support.google.com/googleplay/android-developer/answer/9848633)
 
 La app de Play y la instalación de desarrollo tienen identificadores distintos. El almacenamiento local queda separado. Al iniciar sesión con la misma cuenta se pueden recuperar los datos de Gimnasio que ya se sincronizaron. Exporta cualquier dato que solo exista localmente antes de retirar una instalación.
 
