@@ -99,10 +99,10 @@ const groups = [
     ['limits','Comprobar cuotas de almacenamiento y sincronización en producción','done','Consulta de Firestore en Spark. 66 lecturas y 6 escrituras en el intervalo mostrado del 20 al 21 de diciembre. Repetir con más usuarios durante la beta.'],
     ['cost','Revisar gasto y avisos de cuota','review','Plan Spark confirmado y consumo revisado. Queda decidir los avisos antes de cambiar de plan o ampliar el uso.'],
     ['ddos','Confirmar protección frente a abuso y DDoS','review','App Check aún no está configurado. Queda revisar la cobertura de OVH y planificar el alta en ambas plataformas antes de exigirla.'],
-    ['retry','Revisar reintentos, concurrencia y consultas periódicas','done','Revisión de código y pruebas de Firebase. Hay espera de 1,2 s antes de sincronizar cambios y un máximo de tres intentos ante revisiones concurrentes. Volver a medir la consulta periódica durante la beta.'],
+    ['retry','Revisar reintentos, concurrencia y consultas periódicas','done','Las pruebas verifican la pausa sin conexión, la espera creciente tras fallos temporales y que la sincronización manual sigue disponible. El ajuste web está preparado para OVH.'],
     ['keys','Revisar secretos, restricciones de la clave pública y dominios autorizados','review','El escaneo no detectó claves privadas. Cloud Console muestra 25 API permitidas. Falta revisar la lista y las restricciones por aplicación antes de modificarlas.'],
     ['beta','Retirar la beta antigua de GitHub Pages','done','Aviso verificado antes del cierre. Pages devuelve 404, el repositorio conserva el aviso y OVH sigue operativo.'],
-    ['beta-firebase-domain','Quitar el dominio antiguo de Firebase Authentication','review','niznescode.github.io sigue autorizado. Hace falta una sesión de administrador de Firebase; conservar ritmo.friendsinmotion.com.'],
+    ['beta-firebase-domain','Quitar el dominio antiguo de Firebase Authentication','done','Verificado en la configuración pública de Firebase. El dominio antiguo ya no está autorizado y ritmo.friendsinmotion.com permanece.'],
     ['npm','Auditar dependencias de producción','done','El informe de npm no encontró vulnerabilidades conocidas en la revisión.'],
     ['automation','Automatizar las actualizaciones de OVH','optional']
   ]],

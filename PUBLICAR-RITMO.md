@@ -36,7 +36,7 @@ La versión pública usa el correo de Firebase para verificar cuentas y recupera
 
 El proyecto `ritmo-79f83` está en el plan Spark. Se registró la aplicación «Ritmo Web y Android», se habilitó el acceso con correo y contraseña y se creó Firestore Standard en Madrid. Las reglas de acceso por propietario están publicadas. La preparación local usa la configuración pública de esa aplicación desde `.env`.
 
-La beta de GitHub Pages se retiró después de publicar y comprobar el aviso de traslado. El repositorio conserva el código, el historial y un enlace permanente a [la web oficial de OVH](https://ritmo.friendsinmotion.com/). Sigue pendiente quitar `niznescode.github.io` de [Dominios autorizados de Firebase Authentication](https://console.firebase.google.com/project/ritmo-79f83/authentication/settings). La web oficial usa `ritmo.friendsinmotion.com`.
+La beta de GitHub Pages se retiró después de publicar y comprobar el aviso de traslado. El repositorio conserva el código, el historial y un enlace permanente a [la web oficial de OVH](https://ritmo.friendsinmotion.com/). Se verificó que Firebase Authentication ya no autoriza `niznescode.github.io` y mantiene autorizado `ritmo.friendsinmotion.com`.
 
 ## Preparar el proyecto Firebase
 

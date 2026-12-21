@@ -4,6 +4,7 @@
   let anchor = today(), applying = false, busy = false, retryTimer, connectionEpoch = 0;
   let account = null, accessBusy = false, mode = 'login';
   let syncQueued = false;
+  let syncFailureCount = 0, automaticSyncAfter = 0;
   let deletingAccount = false, closingUid = null;
   let saved = read('gym_firebase_sync', null);
   const configuration = window.RitmoConfig?.firebase;
@@ -198,6 +199,7 @@
         const next = {...saved,base:stored.snapshot,lastSyncedAt:Date.now()};
         persistSyncState(next);
         saved = next;
+        resetAutomaticSyncDelay();
         renderLastSync();
         $('gym-sync-conflicts').hidden = true;
         status('Gimnasio sincronizado.');
@@ -205,7 +207,14 @@
       }
       status('Hay cambios nuevos en otro dispositivo. Vuelve a sincronizar.');
     } catch (error) {
-      if (epoch === connectionEpoch) status(messageFor(error,'No se pudo sincronizar. Tus registros siguen en este dispositivo.'));
+      if (epoch === connectionEpoch) {
+        syncFailureCount = Math.min(syncFailureCount + 1, 6);
+        automaticSyncAfter = Date.now() + Math.min(15000 * 2 ** (syncFailureCount - 1), 300000);
+        status(messageFor(error,'No se pudo sincronizar. Tus registros siguen en este dispositivo.'));
+        const temporaryError = ['unavailable','deadline-exceeded','resource-exhausted',
+          'auth/network-request-failed','auth/too-many-requests'].includes(error.code);
+        if (syncFailureCount < 5 && temporaryError) queueSync();
+      }
     } finally {
       busy = false;
       if (syncQueued) {
@@ -219,10 +228,18 @@
     localStorage.setItem('ritmo_gym_firebase_sync',JSON.stringify(value));
   }
 
+  function resetAutomaticSyncDelay() {
+    syncFailureCount = 0;
+    automaticSyncAfter = 0;
+  }
+
   function queueSync() {
-    if (applying || deletingAccount || !ready()) return;
+    if (applying || deletingAccount || !ready() || navigator.onLine === false) return;
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(syncNow,1200);
+    const delay = Math.max(1200,automaticSyncAfter - Date.now());
+    retryTimer = setTimeout(() => {
+      if (navigator.onLine !== false && !document.hidden) return syncNow();
+    },delay);
   }
 
   function messageFor(error,fallback) {
@@ -250,6 +267,7 @@
     connectionEpoch++;
     clearTimeout(retryTimer);
     if (account?.uid !== user?.uid) {
+      resetAutomaticSyncDelay();
       status('');
       showDeleteAccount(false);
     }

@@ -1,5 +1,10 @@
 # Historial de Ritmo
 
+## En pruebas · Reintentos de sincronización
+
+- La sincronización automática evita hacer peticiones cuando el navegador está sin conexión. Tras fallos temporales aumenta la espera entre reintentos, con un máximo de cinco minutos. La opción de sincronizar manualmente sigue disponible.
+- Se verifica que Firebase Authentication conserva el dominio de OVH y ya no autoriza la beta retirada de GitHub Pages.
+
 ## En pruebas · CSP estricta
 
 - Se activa la CSP estricta en OVH tras probar el registro, inicio de sesión y sincronización en navegador con Firebase Emulator y verificar la sincronización real con la política aplicada.
