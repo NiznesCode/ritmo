@@ -6,6 +6,8 @@ La web pública está en [ritmo.friendsinmotion.com](https://ritmo.friendsinmoti
 
 Abre [la lista de publicación](CHECKLIST-RITMO.html) en un navegador para consultar y actualizar los seis bloques de trabajo. Los estados de esa página son locales a cada navegador y se pueden exportar como JSON.
 
+La [ficha de Google Play](FICHA-GOOGLE-PLAY.md) incluye las descripciones en los cuatro idiomas, el inventario para Seguridad de los datos y la revisión del manifiesto Android. El [informe de pruebas](PRUEBAS-PUBLICACION.md) distingue lo verificado en web y Firebase de lo pendiente en Android. La cuenta de Google consultada todavía muestra el formulario de alta de desarrollador.
+
 - [x] Compilar la versión de distribución de Android con `bundleRelease`. El paquete generado apunta a Android 16 (API 36) e incluye la versión de Ritmo con Mi cuenta y el selector de inicio de Despertar. [API objetivo](https://support.google.com/googleplay/android-developer/answer/11926878)
 - [ ] Recompilar el AAB con los cambios de privacidad y cuenta, firmarlo con la clave de subida y comprobarlo en el canal de pruebas internas. [Firma de aplicaciones](https://support.google.com/googleplay/android-developer/answer/9842756)
 - [x] Implementar y probar la eliminación en Mi cuenta con los emuladores. Publicar y verificar las reglas de producción en Firebase `ritmo-79f83`. El cierre conserva un indicador técnico por identificador de cuenta para bloquear nuevas escrituras de sesiones anteriores.
