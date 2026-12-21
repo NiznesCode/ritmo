@@ -1,6 +1,11 @@
-name: Publicar Ritmo
+name: Publicar aviso de traslado de Ritmo
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'deploy/pages-moved/**'
 
 permissions:
   contents: read
@@ -19,20 +24,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - run: npm run build:pages
-        env:
-          RITMO_FIREBASE_CONFIG: ${{ vars.RITMO_FIREBASE_CONFIG }}
-          RITMO_REQUIRE_FIREBASE: "1"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist/pages
+          path: deploy/pages-moved
       - uses: actions/deploy-pages@v4
         id: deploy
