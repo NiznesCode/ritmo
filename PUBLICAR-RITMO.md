@@ -22,8 +22,32 @@ La [ficha de Google Play](FICHA-GOOGLE-PLAY.md) incluye las descripciones en los
 - [ ] Revisar la identificación del responsable antes de enviar la ficha a revisión. [Contenido de la aplicación](https://support.google.com/googleplay/android-developer/answer/9859455) · [Política de datos de usuario](https://support.google.com/googleplay/android-developer/answer/10144311)
 - [ ] Completar Seguridad de los datos, el acceso para revisión, la clasificación de contenido y la declaración de salud para la función de registro de actividad física. [Seguridad de los datos](https://support.google.com/googleplay/android-developer/answer/10787469) · [Declaración de salud](https://support.google.com/googleplay/android-developer/answer/14738291)
 - [ ] Preparar la ficha en español con descripción, icono, capturas y correo de soporte. Probar inicio de sesión, sincronización, temporizadores, avisos y eliminación de cuenta en el paquete distribuido por Play.
+- [ ] Incorporar al próximo AAB y al despliegue web la corrección que evita que otra cuenta sincronice las copias locales de una cuenta eliminada. El código y la prueba de regresión están preparados. Verificar con dos cuentas ficticias antes de producción.
 - [ ] Completar la prueba cerrada. El titular está a la espera de que los probadores se inscriban. Para las cuentas que tienen este requisito, al solicitar acceso deben seguir inscritos al menos 12 probadores que hayan acumulado 14 días consecutivos cada uno. Consultar el recuento en el panel de Play Console. [Requisitos de prueba](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [ ] Solicitar acceso a producción cuando Play Console lo habilite. Preparar con los resultados reales de la prueba un resumen de cómo se reclutó a los probadores, qué probaron, qué comentarios hicieron y qué se cambió. [Solicitud de acceso a producción](https://support.google.com/googleplay/android-developer/answer/14151465)
+
+## Borrador de la solicitud de acceso a producción
+
+Google Play solicita información sobre la prueba cerrada, la aplicación y su preparación para producción. Completa los campos entre corchetes con los resultados de la prueba cerrada y las opciones que muestre Play Console. [Preguntas de la solicitud](https://support.google.com/googleplay/android-developer/answer/14151465?hl=es)
+
+### Prueba cerrada
+
+- **Dificultad de reclutamiento.** Seleccionar la opción que refleje cómo fue el reclutamiento. Anotar cómo se invitó a los probadores y qué dificultades hubo, si las hubo.
+- **Participación.** «La prueba se realizó con [versión y código]. Los probadores usaron [funciones y recorridos realmente probados]. En comparación con el uso previsto, observamos [diferencias o limitaciones]».
+- **Comentarios.** «Recogimos comentarios mediante [canal utilizado]. Los temas principales fueron [comentarios comprobados]. Reprodujimos [incidencias] en [dispositivos o versiones de Android]».
+
+### Aplicación
+
+- **Público previsto.** «Ritmo está dirigida a personas que entrenan por su cuenta y quieren registrar sus sesiones, practicar movilidad guiada o usar intervalos de concentración y descanso». Confirmar el grupo de edad por separado en la declaración de público objetivo.
+- **Valor que aporta.** «Ritmo reúne el registro de entrenamientos, las rutinas de movilidad y un temporizador Pomodoro. Las tres secciones funcionan sin cuenta. Quien quiera consultar sus entrenamientos desde Android y la web puede activar la sincronización de Gimnasio».
+- **Descargas estimadas durante el primer año.** Elegir el intervalo que se ajuste a la difusión prevista. Falta la estimación del titular.
+
+### Preparación para producción
+
+- **Cambios a partir de la prueba cerrada.** «Tras recibir [hallazgo], cambiamos [comportamiento] en [versión o código]. Verificamos el cambio repitiendo [recorrido]». Repetir para los cambios relevantes. Registrar aparte cualquier incidencia que siga abierta.
+- **Criterio para lanzar.** «Comprobamos [recorridos superados] en [dispositivos y versiones de Android]. Revisamos los comentarios y [informe previo al lanzamiento, si está disponible]. El resultado de la comprobación final fue [resultado verificable]».
+
+La instalación y apertura de la versión 1.0.2 (código 3) desde Google Play están confirmadas para la prueba interna. Usar el [registro de la prueba cerrada](PRUEBAS-PUBLICACION.md#registro-de-la-prueba-cerrada) para completar la solicitud con los datos del canal cerrado.
 
 ## Desplegar la redirección en OVH
 

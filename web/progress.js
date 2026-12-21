@@ -419,6 +419,7 @@
       status('');
       try {
         await cloud.deleteAccount(uid,password);
+        closingUid = uid;
       } catch (error) {
         if (error.cloudDataDeleted) closingUid = uid;
         accessStatus(error.cloudDataDeleted ? error.message
@@ -434,8 +435,9 @@
         queueSync();
       }
       if (saved?.uid === uid && saved?.projectId === cloud.projectId) {
-        localStorage.removeItem('ritmo_gym_firebase_sync');
-        saved = null;
+        // Keep the owner of the retained local records without keeping a sync snapshot.
+        saved = {uid,projectId:cloud.projectId,base:null};
+        persistSyncState(saved);
       }
       showDeleteAccount(false);
       showMode('login');

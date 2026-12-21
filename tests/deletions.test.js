@@ -97,3 +97,38 @@ test('automatic sync skips offline requests and backs off after a transient fail
   app.queueSync();
   assert.equal(scheduled.ms,1200);
 });
+
+test('deleting a Gym account keeps its local records out of the next account', async () => {
+  const formHandler = source.slice(source.indexOf("  $('gym-delete-account-form').onsubmit"),source.indexOf("  $('gym-sync-now').onclick"));
+  const updateAccount = source.slice(source.indexOf('  async function updateAccount('),source.indexOf('  function refreshSubmit('));
+  const storage = new Map();
+  const app = runInNewContext(`
+    let account = {uid:'first',emailVerified:true}, saved = {uid:'first',projectId:'demo',base:initial};
+    let closingUid, deletingAccount, connectionEpoch = 0, retryTimer, logoutCount = 0, syncCount = 0;
+    const cloud = {projectId:'demo',deleteAccount:async () => {},logout:async () => {logoutCount++;}};
+    const elements = {'gym-delete-password':{value:'dummy'},'settings-dialog':{open:false}};
+    const $ = id => elements[id] ??= {};
+    const workouts = initial.workouts, gymData = {sets:initial.sets}, sessionHistory = {gym:initial.sessions};
+    const accessStatus = () => {}, status = () => {}, refreshConnection = () => {}, showMode = () => {};
+    const showDeleteAccount = () => {}, clearTimeout = () => {}, resetAutomaticSyncDelay = () => {};
+    const queueSync = () => { if (account && account.uid !== closingUid) syncCount++; };
+    let deletion;
+    const accountAction = action => { deletion = action(); };
+    const persistSyncState = value => storage.set('ritmo_gym_firebase_sync',JSON.stringify(value));
+    const localStorage = {removeItem:key => storage.delete(key)};
+    ${formHandler}
+    ${updateAccount}
+    ({deleteAccount:() => { $('gym-delete-account-form').onsubmit({preventDefault(){}}); return deletion; }, updateAccount,
+      reload:() => {saved = JSON.parse(storage.get('ritmo_gym_firebase_sync') ?? 'null');},
+      state:() => ({account,logoutCount,syncCount,workoutCount:workouts.length})})
+  `,{storage,initial});
+
+  await app.deleteAccount();
+  assert.deepEqual(JSON.parse(storage.get('ritmo_gym_firebase_sync')), {uid:'first',projectId:'demo',base:null});
+  app.reload();
+  await app.updateAccount({uid:'second',emailVerified:true});
+  assert.equal(app.state().account,null);
+  assert.equal(app.state().logoutCount,1);
+  assert.equal(app.state().syncCount,0);
+  assert.equal(app.state().workoutCount,initial.workouts.length);
+});

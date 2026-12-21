@@ -80,7 +80,8 @@ const groups = [
     ['delete','Añadir Eliminar cuenta en Android y web','done'],
     ['delete-data','Comprobar el borrado en Firebase y bloquear escrituras de sesiones antiguas','done'],
     ['delete-page','Ofrecer una página pública para eliminar la cuenta','done'],
-    ['local','Revisar qué datos quedan en el dispositivo tras cerrar sesión o borrar la cuenta','review','Se conservan copias locales. Falta validar en Android, incluido el comportamiento de las copias del sistema.'],
+    ['local','Revisar qué datos quedan en el dispositivo tras cerrar sesión o borrar la cuenta','review','Las copias de Gimnasio se conservan. Se comprobó el código y queda validar en Android el comportamiento de las copias del sistema.'],
+    ['local-owner','Impedir que una cuenta nueva sincronice los registros locales de una cuenta eliminada','ready','La corrección conserva el titular local de los registros y descarta la copia de sincronización. Falta verificarla en una nueva compilación de Android y desplegarla en OVH.'],
     ['rules','Comprobar el aislamiento de cuentas y las reglas de Firebase','done','Pruebas con emuladores y reglas de borrado publicadas.'],
     ['gdpr','Confirmar identidad del responsable y revisar la política conforme al RGPD','review','Falta validar bases jurídicas, transferencias y conservación del indicador de cierre.'],
     ['marketing','Separar el correo de cuenta de las comunicaciones comerciales','done','La app no envía marketing. Cualquier futuro envío comercial requiere su propio proceso de autorización y baja.']
@@ -124,7 +125,7 @@ const groups = [
   ['5. Preparar Google Play', [
     ['package','Ajustar el identificador del AAB a la ficha de Google Play','done','Play Console aceptó el AAB con ritmo.friendsinmotion.com. com.juancarniz.ritmo se conserva para el APK de pruebas local.'],
     ['sdk','Cumplir el requisito de API objetivo','done','La compilación apunta a Android 16, API 36.'],
-    ['version','Establecer la versión de lanzamiento','review'],
+    ['version','Verificar la versión candidata de Android','done','El AAB 1.0.2 (código 3) se verificó y se instaló desde la prueba interna. Si cambia el AAB antes de producción, comprobar el nuevo candidato.'],
     ['key-sign','Crear y custodiar la clave de subida','done','Clave RSA de subida creada fuera del repositorio. La contraseña está protegida con el perfil local de Windows.'],
     ['play-sign','Configurar Play App Signing','review'],
     ['aab','Generar y verificar el AAB firmado para la prueba interna','done','Play Console aceptó el AAB firmado 1.0.2, código 3. La compilación no ofusca el código y por eso no genera archivo de desofuscación.'],
@@ -154,8 +155,9 @@ const groups = [
     ['internal','Publicar una versión de prueba interna','done','El titular confirmó que la versión 1.0.2 (código 3) está activa en el canal de prueba interna de Google Play.'],
     ['internal-install','Comprobar una instalación desde Google Play','done','El titular instaló Ritmo 1.0.2 (código 3) desde Google Play y confirmó que la app abrió correctamente.'],
     ['closed','Completar la prueba cerrada para acceder a producción','review','A la espera de que los probadores se inscriban. El recuento y la fecha se comprueban en el panel de Play Console. El requisito aplicable es de al menos 12 inscritos durante 14 días consecutivos.'],
-    ['feedback','Recoger opiniones y corregir problemas','pending','Los recorridos y los datos mínimos para reproducir cada incidencia están en PRUEBAS-PUBLICACION.md.'],
-    ['production-access','Solicitar acceso a producción','pending','Pendiente de que Play Console confirme el requisito de la prueba cerrada. La solicitud incluye un resumen de la participación, los comentarios y los cambios realizados.'],
+    ['feedback','Recoger opiniones y corregir problemas','ready','PRUEBAS-PUBLICACION.md incluye los recorridos y el registro de la prueba cerrada. Falta recoger los resultados de los probadores.'],
+    ['production-draft','Preparar el borrador de acceso a producción','done','PUBLICAR-RITMO.md incluye las tres secciones del formulario y los campos que deben completarse con resultados reales.'],
+    ['production-access','Solicitar acceso a producción','pending','Completar el borrador con los resultados de la prueba cerrada y enviarlo cuando Play Console lo habilite.'],
     ['launch','Publicar Ritmo','review']
   ]]
 ];
