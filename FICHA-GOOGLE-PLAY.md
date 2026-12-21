@@ -71,7 +71,9 @@ Ritmo는 일상에 필요한 세 가지 도구를 한 앱에 담았습니다. �
 
 ## Revisión del paquete Android
 
-El AAB preliminar inspeccionado usa `com.juancarniz.ritmo`, `versionName 1.0.2`, `versionCode 3`, API mínima 24 y API objetivo 36. Falta firmar el paquete de subida y validar los avisos en un dispositivo con instalación limpia.
+El AAB firmado para pruebas internas usa `com.juancarniz.ritmo`, `versionName 1.0.2`, `versionCode 3`, API mínima 24 y API objetivo 36. El paquete `ritmo-1.0.2-3-firmado.aab` se verificó localmente. Falta subirlo a Play Console y validar los avisos en un dispositivo con instalación limpia.
+
+La clave de subida de Ritmo se guardó fuera del repositorio en `%LOCALAPPDATA%\Ritmo\Signing`. Su contraseña está cifrada por DPAPI y ligada al usuario de Windows actual. El certificado público se puede compartir con Play si lo solicita. Para mantener acceso desde otro equipo, conserva una copia protegida de la clave y la contraseña en un lugar que controle el titular.
 
 | Permisos del manifiesto combinado | Uso previsto |
 |---|---|
@@ -87,8 +89,12 @@ El paquete no contiene bibliotecas nativas. El manifiesto permite las copias del
 
 1. Abrir Play Console con la cuenta de desarrollador existente. Comprobar la verificación y si ya hay una ficha de Ritmo. El correo público de soporte se configura por separado en los detalles de contacto de la ficha.
 2. Confirmar el responsable legal, la categoría, el público, los países y el precio. Incorporar privacidad y eliminación al apartado de contenido.
-3. Configurar Play App Signing, custodiar una clave de subida y firmar el AAB final.
-4. Crear el canal interno, repetir pruebas con el paquete distribuido por Play y preparar las capturas Android con datos ficticios.
+3. Crear la ficha de Ritmo como aplicación en español. Al subir el AAB de prueba interna, usar Play App Signing con la clave de firma que genera Google. La clave de subida ya firmó el archivo que recibe Play.
+4. En **Pruebas → Prueba interna**, crear la versión 1.0.2, subir el AAB firmado y añadir probadores. Revisar la versión e iniciar la prueba interna. Repetir las pruebas con la app distribuida por Play y preparar las capturas Android con datos ficticios.
 5. Si la cuenta personal está sujeta al requisito de pruebas cerradas, mantener al menos 12 probadores inscritos durante 14 días consecutivos antes de solicitar producción.
 
 [Alta de desarrollador](https://support.google.com/googleplay/android-developer/answer/6112435) · [Firma](https://support.google.com/googleplay/android-developer/answer/9842756) · [Requisitos de prueba](https://support.google.com/googleplay/android-developer/answer/14151465)
+
+**Notas para la prueba interna en español**
+
+Versión de prueba de Ritmo. Incluye Gimnasio, Despertar y Pomodoro, sincronización opcional de Gimnasio entre Android y web y gestión de cuenta desde Ajustes.
