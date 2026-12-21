@@ -4,6 +4,8 @@
 
 La web pública está en [ritmo.friendsinmotion.com](https://ritmo.friendsinmotion.com/) (OVH). El código se registra en [GitHub](https://github.com/NiznesCode/ritmo) y las cuentas y la sincronización de Gimnasio usan Firebase. Se ha comprobado el acceso y la sincronización de borrados en ambas direcciones con un móvil Android y la web pública.
 
+Abre [la lista de publicación](CHECKLIST-RITMO.html) en un navegador para consultar y actualizar los seis bloques de trabajo. Los estados de esa página son locales a cada navegador y se pueden exportar como JSON.
+
 - [x] Compilar la versión de distribución de Android con `bundleRelease`. El paquete generado apunta a Android 16 (API 36) e incluye la versión de Ritmo con Mi cuenta y el selector de inicio de Despertar. [API objetivo](https://support.google.com/googleplay/android-developer/answer/11926878)
 - [ ] Recompilar el AAB con los cambios de privacidad y cuenta, firmarlo con la clave de subida y comprobarlo en el canal de pruebas internas. [Firma de aplicaciones](https://support.google.com/googleplay/android-developer/answer/9842756)
 - [x] Implementar y probar la eliminación en Mi cuenta con los emuladores. Publicar y verificar las reglas de producción en Firebase `ritmo-79f83`. El cierre conserva un indicador técnico por identificador de cuenta para bloquear nuevas escrituras de sesiones anteriores.
@@ -13,6 +15,16 @@ La web pública está en [ritmo.friendsinmotion.com](https://ritmo.friendsinmoti
 - [ ] Completar Seguridad de los datos, el acceso para revisión, la clasificación de contenido y la declaración de salud para la función de registro de actividad física. [Seguridad de los datos](https://support.google.com/googleplay/android-developer/answer/10787469) · [Declaración de salud](https://support.google.com/googleplay/android-developer/answer/14738291)
 - [ ] Preparar la ficha en español con descripción, icono, capturas y correo de soporte. Probar inicio de sesión, sincronización, temporizadores, avisos y eliminación de cuenta en el paquete distribuido por Play.
 - [ ] Consultar si Play Console exige una prueba cerrada. Para cuentas personales creadas después del 13 de noviembre de 2023, Google pide al menos 12 probadores inscritos durante 14 días consecutivos antes de solicitar el acceso a producción. [Requisitos de prueba](https://support.google.com/googleplay/android-developer/answer/14151465)
+
+## Desplegar la redirección en OVH
+
+Sube el paquete a la carpeta raíz del subdominio `ritmo.friendsinmotion.com`. El paquete incluye el archivo oculto [`.htaccess`](deploy/ovh/.htaccess), que aplica la redirección solo al subdominio de Ritmo. Si ya hay un `.htaccess` en esa carpeta, conserva una copia e incorpora estas reglas antes de las reglas generales que reescriban las rutas. No alteres el archivo de la web principal.
+
+Comprueba que la portada y las páginas de privacidad y eliminación devuelven un `301` desde HTTP, conservan la ruta y los parámetros y cargan en HTTPS sin un bucle. Revisa HSTS después de confirmar el despliegue. [Documentación de OVHcloud sobre mod_rewrite](https://docs.ovhcloud.com/en/guides/web-cloud/web-hosting/htaccess-url-rewriting-using-mod-rewrite)
+
+## Correo
+
+La versión pública usa el correo de Firebase para verificar cuentas y recuperar contraseñas. El correo semanal del servidor histórico y las comunicaciones comerciales quedan fuera del lanzamiento. Si se introduce marketing, solicita una autorización específica y opcional antes de enviar, conserva la prueba y la versión del texto aceptado, identifica al remitente y ofrece una baja sencilla y gratuita en cada comunicación. [LSSI, artículos 20 a 22](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758#a20)
 
 ## Configuración de la beta histórica
 

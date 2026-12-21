@@ -1,5 +1,11 @@
 # Historial de Ritmo
 
+## En pruebas · Auditoría previa a la publicación
+
+- Se mejora el contraste del pie y se asocia el diálogo de edición con su título accesible.
+- La política explica el uso del correo de cuenta, las opciones sobre datos y la conservación del indicador de cierre.
+- Se prepara para OVH una regla de redirección a HTTPS y se añade la lista interactiva de publicación.
+
 ## En pruebas · Privacidad y ayuda para eliminar la cuenta
 
 - Mi cuenta queda al final de Ajustes, con acceso directo desde Gimnasio.

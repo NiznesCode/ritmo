@@ -16,7 +16,7 @@ await writeFile(join(target,'ritmo','config.js'),firebaseConfigScript());
 const java=await readFile(join(source,'android/app/src/main/java/com/juancarniz/ritmo/MainActivity.java'),'utf8');
 const anchor='case "/settings.css":';
 if(!java.includes(anchor)) throw Error('No se reconoce la ruta de recursos de Android.');
-const routes=['gym-core.js','progress.js','progress.css','config.js','firebase-client.js','legal.css',...publicPages];
+const routes=['app.css','gym-core.js','progress.js','progress.css','config.js','firebase-client.js','legal.css',...publicPages];
 const additions=routes.filter(name=>!java.includes(`case "/${name}":`)).map(name=>`case "/${name}":\n                `).join('');
 await writeFile(join(target,'MainActivity.java'),java.replace(anchor,additions+anchor));
 const changes=(await readdir(join(target,'ritmo'))).map(name=>({from:'ritmo/'+name,to:'android/app/src/main/assets/ritmo/'+name}));

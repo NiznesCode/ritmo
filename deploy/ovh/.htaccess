@@ -1,0 +1,4 @@
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^ritmo\.friendsinmotion\.com(?::80)?$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://ritmo.friendsinmotion.com%{REQUEST_URI} [R=301,L,NE]

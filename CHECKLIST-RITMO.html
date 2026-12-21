@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ritmo · Lista de publicación</title>
+  <style>
+    * { box-sizing: border-box }
+    :root { font: 16px/1.5 system-ui, sans-serif; color: #172f32; background: #f0f7f5 }
+    body { margin: 0 }
+    main { max-width: 56rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0; line-height: 1.15 }
+    h2 { font-size: 1.3rem; margin: 0 0 .6rem }
+    p { margin: .5rem 0 }
+    a { color: #075e55 }
+    header p, small { color: #425957 }
+    .toolbar { position: sticky; top: 0; z-index: 1; background: #f0f7f5; padding: .8rem 0; border-bottom: 1px solid #aebfbc }
+    .actions { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center }
+    button, select { font: inherit; padding: .35rem .65rem; border: 1px solid #718a87; border-radius: .45rem; color: #172f32; background: white; min-height: 2.5rem }
+    button, select { cursor: pointer }
+    :focus-visible { outline: 3px solid #08766c; outline-offset: 3px }
+    progress { width: 100%; accent-color: #08766c }
+    section { padding: 1rem; margin-top: 1rem; border: 1px solid #c0d2cf; border-radius: .9rem; background: white }
+    ul { list-style: none; padding: 0; margin: 0 }
+    li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; align-items: center; padding: .6rem 0; border-top: 1px solid #dce8e5 }
+    li small { display: block }
+    li[data-status="done"] label { text-decoration: line-through; color: #395c54 }
+    li[data-status="review"] select { background: #fff3d4 }
+    li[data-status="ready"] select { background: #def1ed }
+    [hidden] { display: none !important }
+    @media (max-width: 500px) { li { grid-template-columns: 1fr } li select { justify-self: start } }
+    @media print { .toolbar { position: static } .actions, #feedback { display: none } section { break-inside: avoid } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ritmo · Lista de publicación</h1>
+    <p>Seguimiento del listado original y de la auditoría previa a Google Play.</p>
+    <p><small>Los estados se guardan en este navegador. Puedes descargar una copia y recuperarla en otro dispositivo.</small></p>
+  </header>
+  <div class="toolbar">
+    <div class="actions">
+      <label for="filter">Mostrar</label>
+      <select id="filter"><option value="all">Todo</option><option value="open">Por cerrar</option><option value="review">Con supervisión</option><option value="done">Comprobado</option><option value="optional">Opcional</option></select>
+      <button id="backup" type="button">Guardar copia</button>
+      <button id="restore" type="button">Cargar copia</button>
+      <input id="backup-file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <progress id="progress" aria-label="Progreso de publicación"></progress>
+    <p id="feedback" role="status" hidden></p>
+  </div>
+  <div id="list"></div>
+  <p id="empty" hidden>No hay tareas con este filtro.</p>
+  <noscript>Activa JavaScript para consultar y actualizar la lista.</noscript>
+</main>
+<script>
+const groups = [
+  ['1. Terminar y pulir la aplicación', [
+    ['sections','Gimnasio, Despertar y Pomodoro','done'],
+    ['auth','Registro e inicio de sesión con Firebase','done'],
+    ['library','Biblioteca de ejercicios reutilizables','done'],
+    ['stats','Estadísticas e historial','done'],
+    ['recaps','Resúmenes desplegables','done'],
+    ['json','Importar y exportar rutinas','done','Función implementada. La prueba con archivos en Android figura en el bloque 4.'],
+    ['responsive','Probar la interfaz en distintos tamaños','done','Se probaron 320, 390 y 768 píxeles.'],
+    ['translations','Revisar traducciones y textos','done'],
+    ['morning','Revisar la rotación y la vista inicial de Despertar','done','Mis rutinas se abre por defecto. Se puede cambiar en Ajustes.'],
+    ['morning-review','Validar el contenido de las rutinas preparadas','review','Revisión profesional de los ejercicios y sus indicaciones.'],
+    ['messages','Revisar mensajes de error y confirmación','done'],
+    ['about','Añadir versión y contacto en Ajustes','done'],
+    ['profile','Mostrar nombre, correo y última sincronización','done'],
+    ['access-fixes','Corregir contraste del pie y nombrar el diálogo de edición','ready','Código corregido. Verificar en OVH tras el despliegue.'],
+    ['talkback','Revisar teclado, foco y TalkBack en recorridos completos','pending','Incluye temporizadores, formularios, avisos y resúmenes.']
+  ]],
+  ['2. Privacidad y gestión de usuarios', [
+    ['privacy','Redactar y publicar la política de privacidad','done','Página disponible en OVH. Las últimas mejoras de texto están en el paquete preparado.'],
+    ['privacy-link','Enlazar la política desde Ajustes','done'],
+    ['delete','Añadir Eliminar cuenta en Android y web','done'],
+    ['delete-data','Comprobar el borrado en Firebase y bloquear escrituras de sesiones antiguas','done'],
+    ['delete-page','Ofrecer una página pública para eliminar la cuenta','done'],
+    ['local','Revisar qué datos quedan en el dispositivo tras cerrar sesión o borrar la cuenta','review','Se conservan copias locales. Falta validar en Android, incluido el comportamiento de las copias del sistema.'],
+    ['rules','Comprobar el aislamiento de cuentas y las reglas de Firebase','done','Pruebas con emuladores y reglas de borrado publicadas.'],
+    ['gdpr','Confirmar identidad del responsable y revisar la política conforme al RGPD','review','Falta validar bases jurídicas, transferencias y conservación del indicador de cierre.'],
+    ['marketing','Separar el correo de cuenta de las comunicaciones comerciales','done','La app no envía marketing. Cualquier futuro envío comercial requiere su propio proceso de autorización y baja.']
+  ]],
+  ['3. Infraestructura y seguridad', [
+    ['domain','Dominio propio en OVH','done'],
+    ['cert','Certificado HTTPS','done'],
+    ['redirect','Redirigir HTTP a HTTPS en todas las rutas','ready','Regla de OVH preparada. Falta subirla y verificar el 301 en producción.'],
+    ['headers','Revisar HSTS y otras cabeceras una vez desplegada la redirección','review'],
+    ['firebase','Firebase Authentication y Firestore','done'],
+    ['github','Repositorio GitHub y registro de cambios','done'],
+    ['reset','Verificar recuperación de contraseña en producción','pending'],
+    ['limits','Comprobar límites de almacenamiento y sincronización','review','Límite por documento revisado. Falta observar cuotas con uso real y validar un historial grande.'],
+    ['cost','Revisar gasto y avisos de cuota','review','Plan Spark confirmado. Revisar métricas y avisos antes de cambiar de plan.'],
+    ['ddos','Confirmar protección frente a abuso y DDoS','review','Revisar OVH y evaluar App Check en web y Android antes de exigirlo.'],
+    ['retry','Revisar reintentos, concurrencia y consultas periódicas','review','No se detectó un bucle infinito. Queda medir el volumen real de consultas.'],
+    ['keys','Revisar secretos, restricciones de la clave pública y dominios autorizados','review','El escaneo de patrones no detectó claves privadas. Falta verificar la restricción de APIs en consola.'],
+    ['beta','Decidir si se retira la beta antigua de GitHub Pages','review','La beta sigue usando el proyecto Firebase de producción.'],
+    ['npm','Auditar dependencias de producción','done','El informe de npm no encontró vulnerabilidades conocidas en la revisión.'],
+    ['automation','Automatizar las actualizaciones de OVH','optional']
+  ]],
+  ['4. Pruebas en Android', [
+    ['fresh','Instalación desde cero','pending'],
+    ['register','Registro de una cuenta nueva y verificación del correo','pending','Ya probado en emuladores. Falta repetir con una instalación limpia de la versión final.'],
+    ['android-reset','Recuperación de contraseña desde Android','pending'],
+    ['sync','Sincronización bidireccional entre Android y web','done','Comprobados el historial y los borrados en ambas direcciones.'],
+    ['offline','Entrenamientos y temporizadores sin conexión','pending'],
+    ['resume','Recuperación de entrenamientos interrumpidos','pending'],
+    ['screen','Temporizadores con la pantalla bloqueada','pending'],
+    ['notifications','Notificaciones, vibración y sonidos','pending'],
+    ['battery','Ahorro de batería activado','pending'],
+    ['android-json','Importar y exportar archivos JSON desde Android','pending'],
+    ['update','Actualizar conservando los datos','done','Verificado en el V2041 con el APK de pruebas. Repetir desde el canal de Play.'],
+    ['devices','Probar en diferentes dispositivos y versiones de Android','pending']
+  ]],
+  ['5. Preparar Google Play', [
+    ['package','Confirmar el identificador com.juancarniz.ritmo','done','Identificador del APK actual.'],
+    ['sdk','Cumplir el requisito de API objetivo','done','La compilación apunta a Android 16, API 36.'],
+    ['version','Establecer la versión de lanzamiento','review'],
+    ['key-sign','Crear y custodiar la clave de subida','review'],
+    ['play-sign','Configurar Play App Signing','review'],
+    ['aab','Generar el AAB final firmado','pending','Ya se ha generado un AAB preliminar sin firmar.'],
+    ['permissions','Revisar los permisos solicitados','pending'],
+    ['prelaunch','Ejecutar el informe previo al lanzamiento de Play','pending'],
+    ['name','Confirmar el nombre comercial','review','Nombre actual de la app y del sitio. Ritmo.'],
+    ['logo','Revisar el logotipo','review'],
+    ['icon','Preparar el icono de 512 × 512 píxeles','pending'],
+    ['graphic','Preparar la imagen promocional de 1024 × 500 píxeles','pending'],
+    ['screenshots','Preparar capturas de las tres secciones','pending'],
+    ['copy','Redactar descripción breve y completa','pending'],
+    ['listing-languages','Preparar las traducciones de la ficha','pending'],
+    ['support','Configurar el correo de soporte en Play Console','review','Contacto actual. hello@friendsinmotion.com.'],
+    ['market','Elegir categoría, países y precio','review'],
+    ['urls','Añadir las URL de privacidad y eliminación a Play Console','pending'],
+    ['age','Completar la clasificación por edades','pending'],
+    ['audience','Declarar el público objetivo','pending'],
+    ['ads','Completar la declaración de publicidad','pending'],
+    ['data-safety','Completar Seguridad de los datos','pending'],
+    ['health','Declarar la actividad física y salud','pending'],
+    ['reviewer','Facilitar una cuenta de prueba al equipo de revisión de Google','pending']
+  ]],
+  ['6. Pruebas cerradas y lanzamiento', [
+    ['developer','Comprobar el estado de la cuenta de desarrollador','review'],
+    ['create-app','Crear Ritmo en Play Console','pending'],
+    ['internal','Publicar una versión de prueba interna','pending'],
+    ['closed','Organizar una prueba cerrada si corresponde','review','Confirmar en Play Console si exige 12 probadores durante 14 días consecutivos.'],
+    ['feedback','Recoger opiniones y corregir problemas','pending'],
+    ['production-access','Solicitar acceso a producción','review'],
+    ['launch','Publicar Ritmo','review']
+  ]]
+];
+
+const statusNames = {pending:'Pendiente', ready:'Preparado', review:'Supervisión', done:'Comprobado', optional:'Opcional'};
+const storageKey = 'ritmo-lista-publicacion-v1';
+const byId = id => document.getElementById(id);
+const rows = new Map(groups.flatMap(([, tasks]) => tasks.map(task => [task[0], task])));
+const saved = new Map();
+function restore(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Copia inválida');
+  for (const [id, status] of Object.entries(data)) {
+    if (rows.has(id) && Object.hasOwn(statusNames,status)) saved.set(id,status);
+  }
+}
+try { restore(JSON.parse(localStorage.getItem(storageKey) || '{}')); } catch {}
+
+function feedback(message) {
+  byId('feedback').hidden = !message;
+  byId('feedback').textContent = message;
+}
+function persist() {
+  try { localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(saved))); return true; }
+  catch { feedback('No se pudo guardar en el navegador. Descarga una copia para conservar tus cambios.'); return false; }
+}
+const statusOf = id => saved.get(id) ?? rows.get(id)[2];
+const elements = new Map();
+for (const [title, tasks] of groups) {
+  const section = document.createElement('section');
+  const heading = document.createElement('h2');
+  const list = document.createElement('ul');
+  heading.textContent = title;
+  section.append(heading,list);
+  for (const [id,label,initial,note] of tasks) {
+    const item = document.createElement('li');
+    const detail = document.createElement('div');
+    const caption = document.createElement('label');
+    const select = document.createElement('select');
+    select.id = 'status-'+id;
+    caption.htmlFor = select.id;
+    caption.textContent = label;
+    detail.append(caption);
+    if (note) {
+      const description = document.createElement('small');
+      description.textContent = note;
+      detail.append(description);
+    }
+    for (const [value,name] of Object.entries(statusNames)) select.add(new Option(name,value));
+    select.addEventListener('change',() => {
+      saved.set(id,select.value);
+      if (persist()) feedback('');
+      update();
+    });
+    item.append(detail,select);
+    list.append(item);
+    elements.set(id,{item,select});
+  }
+  byId('list').append(section);
+}
+function update() {
+  const filter = byId('filter').value;
+  let done = 0, total = 0, displayed = 0;
+  for (const [id,{item,select}] of elements) {
+    const status = statusOf(id);
+    if (status !== 'optional') total++;
+    if (status === 'done') done++;
+    item.dataset.status = status;
+    select.value = status;
+    item.hidden = !(filter === 'all' || filter === status || (filter === 'open' && status !== 'done' && status !== 'optional'));
+    if (!item.hidden) displayed++;
+  }
+  for (const section of byId('list').children) section.hidden = !section.querySelector('li:not([hidden])');
+  byId('count').textContent = done+' de '+total+' tareas comprobadas';
+  byId('progress').max = total || 1;
+  byId('progress').value = done;
+  byId('empty').hidden = displayed > 0;
+}
+byId('filter').addEventListener('change',update);
+byId('backup').addEventListener('click',() => {
+  const state = Object.fromEntries([...rows.keys()].map(id => [id,statusOf(id)]));
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ritmo-lista-publicacion.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+byId('restore').addEventListener('click',() => byId('backup-file').click());
+byId('backup-file').addEventListener('change',async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 20000) throw Error('Copia inválida');
+    restore(JSON.parse(await file.text()));
+    if (persist()) feedback('Copia cargada.');
+    update();
+  } catch { feedback('Selecciona una copia válida de la lista de Ritmo.'); }
+});
+update();
+</script>
+</body>
+</html>
