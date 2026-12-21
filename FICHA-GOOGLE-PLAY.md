@@ -1,6 +1,6 @@
 # Ritmo en Google Play
 
-Borrador de ficha y declaraciones para copiar en Play Console. Ya hay una cuenta de desarrollador con otro correo. La ficha y las declaraciones siguen pendientes de envío desde esa cuenta.
+Borrador de textos y declaraciones para completar la ficha de Ritmo que el titular ya creó en Play Console.
 
 ## Ficha en español
 
@@ -71,7 +71,9 @@ Ritmo는 일상에 필요한 세 가지 도구를 한 앱에 담았습니다. �
 
 ## Revisión del paquete Android
 
-El AAB firmado para pruebas internas usa `com.juancarniz.ritmo`, `versionName 1.0.2`, `versionCode 3`, API mínima 24 y API objetivo 36. El paquete `ritmo-1.0.2-3-firmado.aab` se verificó localmente. Falta subirlo a Play Console y validar los avisos en un dispositivo con instalación limpia.
+El AAB firmado para la ficha de Play Console usa `ritmo.friendsinmotion.com`, `versionName 1.0.2`, `versionCode 3`, API mínima 24 y API objetivo 36. El archivo `ritmo-1.0.2-3-play-firmado.aab` se verificó localmente. El AAB anterior, con `com.juancarniz.ritmo`, corresponde al identificador de desarrollo y fue rechazado por esta ficha.
+
+La app de Play y la instalación de desarrollo tienen identificadores distintos. El almacenamiento local queda separado. Al iniciar sesión con la misma cuenta se pueden recuperar los datos de Gimnasio que ya se sincronizaron. Exporta cualquier dato que solo exista localmente antes de retirar una instalación.
 
 La clave de subida de Ritmo se guardó fuera del repositorio en `%LOCALAPPDATA%\Ritmo\Signing`. Su contraseña está cifrada por DPAPI y ligada al usuario de Windows actual. El certificado público se puede compartir con Play si lo solicita. Para mantener acceso desde otro equipo, conserva una copia protegida de la clave y la contraseña en un lugar que controle el titular.
 

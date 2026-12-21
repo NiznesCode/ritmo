@@ -1,0 +1,10 @@
+// Apply only when building the bundle for the existing Play Console listing.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                android.defaultConfig.applicationId = 'ritmo.friendsinmotion.com'
+            }
+        }
+    }
+}

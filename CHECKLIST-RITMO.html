@@ -122,12 +122,12 @@ const groups = [
     ['devices','Probar en diferentes dispositivos y versiones de Android','pending','Móvil conectado con Android 13, API 33. Falta otro dispositivo o emulador operativo.']
   ]],
   ['5. Preparar Google Play', [
-    ['package','Confirmar el identificador com.juancarniz.ritmo','done','Identificador del APK actual.'],
+    ['package','Ajustar el identificador del AAB a la ficha de Google Play','ready','La ficha pide ritmo.friendsinmotion.com. El AAB de Play ya lo incluye. com.juancarniz.ritmo se conserva para el APK de pruebas local.'],
     ['sdk','Cumplir el requisito de API objetivo','done','La compilación apunta a Android 16, API 36.'],
     ['version','Establecer la versión de lanzamiento','review'],
     ['key-sign','Crear y custodiar la clave de subida','done','Clave RSA de subida creada fuera del repositorio. La contraseña está protegida con el perfil local de Windows.'],
     ['play-sign','Configurar Play App Signing','review'],
-    ['aab','Generar y verificar el AAB firmado para la prueba interna','done','AAB 1.0.2, código 3, firmado y verificado localmente. Falta que Play Console acepte la subida.'],
+    ['aab','Generar y verificar el AAB firmado para la prueba interna','done','AAB de Play 1.0.2, código 3, firmado con la misma clave y verificado para ritmo.friendsinmotion.com.'],
     ['permissions','Revisar los permisos solicitados','done','Manifiesto combinado documentado. La prueba de alarmas, notificaciones y batería sigue en el bloque Android.'],
     ['prelaunch','Ejecutar el informe previo al lanzamiento de Play','pending'],
     ['name','Confirmar el nombre comercial','review','Nombre actual de la app y del sitio. Ritmo.'],
@@ -149,8 +149,8 @@ const groups = [
   ]],
   ['6. Pruebas cerradas y lanzamiento', [
     ['developer','Comprobar el acceso y la verificación de la cuenta de desarrollador','review','El titular ya entró en Play Console con su cuenta de desarrollador existente. Queda revisar la verificación y el canal de pruebas aplicable en esa sesión.'],
-    ['create-app','Crear Ritmo en Play Console','pending','La cuenta correcta está abierta y todavía no tiene ficha. Falta acceso a esa sesión para crearla.'],
-    ['internal','Publicar una versión de prueba interna','ready','AAB firmado y notas de versión preparados. Falta crear la ficha, subir el AAB, añadir probadores e iniciar la prueba.'],
+    ['create-app','Crear Ritmo en Play Console','done','El titular confirmó que ya creó la ficha en su cuenta de desarrollador.'],
+    ['internal','Publicar una versión de prueba interna','ready','Falta subir el AAB que usa el identificador de la ficha, añadir probadores e iniciar la prueba.'],
     ['closed','Organizar una prueba cerrada si corresponde','review','Confirmar en Play Console si exige 12 probadores durante 14 días consecutivos.'],
     ['feedback','Recoger opiniones y corregir problemas','pending'],
     ['production-access','Solicitar acceso a producción','review'],
