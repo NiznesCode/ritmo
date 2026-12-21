@@ -20,7 +20,7 @@ Abre [la lista de publicación](CHECKLIST-RITMO.html) en un navegador para consu
 
 Sube el paquete a la carpeta raíz del subdominio `ritmo.friendsinmotion.com`. El paquete incluye el archivo oculto [`.htaccess`](deploy/ovh/.htaccess), que aplica la redirección solo al subdominio de Ritmo. Si ya hay un `.htaccess` en esa carpeta, conserva una copia e incorpora estas reglas antes de las reglas generales que reescriban las rutas. No alteres el archivo de la web principal.
 
-Comprueba que la portada y las páginas de privacidad y eliminación devuelven un `301` desde HTTP, conservan la ruta y los parámetros y cargan en HTTPS sin un bucle. Revisa HSTS después de confirmar el despliegue. [Documentación de OVHcloud sobre mod_rewrite](https://docs.ovhcloud.com/en/guides/web-cloud/web-hosting/htaccess-url-rewriting-using-mod-rewrite)
+Verificado en OVH. La portada y las páginas de privacidad y eliminación devuelven un `301` desde HTTP, conservan la ruta y los parámetros y cargan con un único salto a HTTPS. Queda por revisar HSTS. [Documentación de OVHcloud sobre mod_rewrite](https://docs.ovhcloud.com/en/guides/web-cloud/web-hosting/htaccess-url-rewriting-using-mod-rewrite)
 
 ## Correo
 
