@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {initializeApp} from 'firebase/app';
-import {initializeAuth,connectAuthEmulator,signInWithEmailAndPassword} from 'firebase/auth';
+import {initializeAuth,connectAuthEmulator,signInWithEmailAndPassword,confirmPasswordReset} from 'firebase/auth';
 import {getFirestore,connectFirestoreEmulator,doc,getDoc,setDoc,deleteDoc} from 'firebase/firestore/lite';
 import {createRitmoCloud} from '../client/firebase-client.js';
 
@@ -31,6 +31,8 @@ updated.sets.push({id:'set1',workoutId:'one',exerciseId:'squat',reps:10,weight:2
 await second.save(user.uid,1,updated);
 assert.deepEqual((await first.read(user.uid)).snapshot,updated);
 await assert.rejects(first.save(user.uid,1,original),{status:409});
+await assert.rejects(first.save(user.uid,2,{...updated,padding:'é'.repeat(400000)}),/supera el tamaño/);
+assert.deepEqual((await second.read(user.uid)).snapshot,updated);
 await first.logout();
 await assert.rejects(first.read(user.uid));
 
@@ -66,8 +68,24 @@ const closure=await inspect('closedGymAccounts/'+user.uid);
 assert.equal(closure.status,200);
 assert.deepEqual((await closure.json()).fields,{closed:{booleanValue:true}});
 
+// Verify recovery end to end using the out-of-band code captured by the emulator.
+await other.logout();
+await other.resetPassword(outsiderEmail);
+const resetResponse=await fetch(emulator.auth+'/emulator/v1/projects/'+projectId+'/oobCodes');
+const resetCodes=(await resetResponse.json()).oobCodes;
+const resetLink=resetCodes.find(entry=>entry.email===outsiderEmail && entry.requestType==='PASSWORD_RESET')?.oobLink;
+assert.ok(resetLink,'The emulator captured the recovery email');
+const resetCode=new URL(resetLink).searchParams.get('oobCode');
+assert.ok(resetCode,'The recovery link contains an out-of-band code');
+const newPassword='Ritmo-test-recovery-2026';
+await confirmPasswordReset(auth,resetCode,newPassword);
+await assert.rejects(other.login(outsiderEmail,password),{code:'auth/wrong-password'});
+assert.equal((await other.login(outsiderEmail,newPassword)).uid,stranger.user.uid);
+await assert.rejects(confirmPasswordReset(auth,resetCode,password));
+
 // An account that has not verified its email can also be deleted.
-await other.deleteAccount(stranger.user.uid,password);
+await other.deleteAccount(stranger.user.uid,newPassword);
 await assert.rejects(other.login(outsiderEmail,password));
 console.log('Firebase: verificación, recuperación de datos entre sesiones, revisiones y aislamiento comprobados.');
 console.log('Firebase: borrado de cuenta y documento, rechazo de contraseña errónea y bloqueo de escrituras posteriores comprobados.');
+console.log('Firebase: recuperación de contraseña, código de un solo uso y límite por bytes comprobados.');
