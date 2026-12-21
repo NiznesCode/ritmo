@@ -272,6 +272,10 @@
       }
     }
     refreshConnection();
+    if (account && $('settings-dialog').open && !$('gym-delete-account-intent').hidden) {
+      $('gym-delete-account-intent').hidden = true;
+      showDeleteAccount(true);
+    }
     queueSync();
   }
 
@@ -380,7 +384,10 @@
     showDeleteAccount(false);
     $('gym-delete-account').focus();
   };
-  $('settings-dialog').addEventListener('close', () => showDeleteAccount(false));
+  $('settings-dialog').addEventListener('close', () => {
+    showDeleteAccount(false);
+    $('gym-delete-account-intent').hidden = true;
+  });
   $('gym-delete-account-form').onsubmit = event => {
     event.preventDefault();
     accountAction(async () => {
@@ -435,6 +442,14 @@
     $('gym-services').scrollIntoView({block:'start'});
     if (!account) $('gym-access-email').focus({preventScroll:true});
   }
+  function openDeletionFromLink() {
+    if (location.hash !== '#eliminar-cuenta') return false;
+    history.replaceState(history.state,'',location.pathname+location.search);
+    openAccount();
+    if (account) showDeleteAccount(true);
+    else $('gym-delete-account-intent').hidden = false;
+    return true;
+  }
   function useLocal() {
     write('email_welcome_seen',true);
     if ($('welcome-dialog').open) $('welcome-dialog').close();
@@ -443,7 +458,7 @@
   $('gym-account-open').onclick = $('welcome-email').onclick = openAccount;
   $('welcome-local').onclick = $('gym-local-only').onclick = useLocal;
   $('welcome-dialog').addEventListener('cancel',() => write('email_welcome_seen',true));
-  $('settings-dialog').querySelector('section').before($('gym-services'));
+  window.addEventListener('hashchange',openDeletionFromLink);
   window.addEventListener('ritmo:gym-change',queueSync);
   window.addEventListener('online',queueSync);
   document.addEventListener('visibilitychange',() => { if (!document.hidden) queueSync(); });
@@ -465,7 +480,7 @@
     refreshConnection();
     if (cloud) cloud.observe(user => updateAccount(user).catch(error => accessStatus(messageFor(error,'No se pudo cargar tu cuenta.'))));
     else accessStatus('El registro todavía no está disponible. Puedes usar Ritmo en este dispositivo.');
-    if (!read('email_welcome_seen',false) && !training() && !pom.running && !morning.running)
+    if (!openDeletionFromLink() && !read('email_welcome_seen',false) && !training() && !pom.running && !morning.running)
       $('welcome-dialog').showModal();
   });
 

@@ -170,10 +170,20 @@
       <p><span>Contacto</span> · <a href="mailto:hello@friendsinmotion.com">hello@friendsinmotion.com</a></p>
       <a id="studio-link" href="https://friendsinmotion.com" target="_blank" rel="noopener noreferrer">Visitar Friends in Motion</a>
       <p id="studio-link-status" class="muted" role="status" hidden></p>
+      <ul class="settings-links">
+        <li><a href="privacidad.html">Política de privacidad</a></li>
+        <li><a href="eliminar-cuenta.html">Ayuda para eliminar la cuenta</a></li>
+      </ul>
+    </section>
+    <section id="web-install" hidden>
+      <h3>Instalar Ritmo</h3>
+      <p class="muted install-help">Puedes instalar Ritmo desde el menú del navegador: «Instalar aplicación» o «Añadir a pantalla de inicio». Tras abrirla por primera vez, la web funciona sin conexión.</p>
+      <button type="button" class="secondary" id="web-install-button" hidden>Instalar Ritmo</button>
     </section>
     <section id="gym-services" aria-labelledby="gym-services-title">
       <h3 id="gym-services-title">Sincronización de Gimnasio</h3>
       <p class="muted">Guarda tus rutinas y sesiones de Gimnasio y recupéralas en tus dispositivos con el mismo correo. Despertar y Pomodoro se quedan en este dispositivo.</p>
+      <p id="gym-delete-account-intent" class="muted" hidden>Inicia sesión con la cuenta de Ritmo que quieres eliminar.</p>
       <div id="gym-account-signed-out">
         <form id="gym-access-form">
           <div id="gym-alias-field" hidden>
@@ -229,11 +239,6 @@
       </div>
       <button type="button" class="quiet" id="gym-export">Exportar copia de Gimnasio</button>
       <button type="button" class="quiet" id="gym-import">Importar entrenamientos (JSON)</button>
-    </section>
-    <section id="web-install" hidden>
-      <h3>Instalar Ritmo</h3>
-      <p class="muted install-help">Puedes instalar Ritmo desde el menú del navegador: «Instalar aplicación» o «Añadir a pantalla de inicio». Tras abrirla por primera vez, la web funciona sin conexión.</p>
-      <button type="button" class="secondary" id="web-install-button" hidden>Instalar Ritmo</button>
     </section>
   </dialog>
   <dialog id="welcome-dialog" aria-labelledby="welcome-title">

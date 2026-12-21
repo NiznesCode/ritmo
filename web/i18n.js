@@ -1,6 +1,9 @@
 'use strict';
 
 const translations = {
+  "Política de privacidad":["Privacy policy","隐私政策","개인정보 처리방침"],
+  "Ayuda para eliminar la cuenta":["Account deletion help","删除账号帮助","계정 삭제 도움말"],
+  "Inicia sesión con la cuenta de Ritmo que quieres eliminar.":["Sign in to the Ritmo account you want to delete.","请登录你要删除的 Ritmo 账号。","삭제할 Ritmo 계정으로 로그인하세요."],
   "Eliminar cuenta":["Delete account","删除账号","계정 삭제"],
   "Eliminar cuenta definitivamente":["Permanently delete account","永久删除账号","계정 영구 삭제"],
   "Confirma tu contraseña":["Confirm your password","确认密码","비밀번호 확인"],

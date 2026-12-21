@@ -1,5 +1,10 @@
 # Historial de Ritmo
 
+## En pruebas · Privacidad y ayuda para eliminar la cuenta
+
+- Mi cuenta queda al final de Ajustes, con acceso directo desde Gimnasio.
+- La política de privacidad y la página pública de eliminación de cuenta están enlazadas desde Acerca de Ritmo. La página de eliminación permite acceder al formulario de borrado por web y contactar con soporte.
+
 ## En pruebas · Eliminación de cuenta
 
 - Mi cuenta permite eliminar el acceso y el documento de Gimnasio guardado en Firebase tras confirmar la contraseña. Las copias locales se conservan.

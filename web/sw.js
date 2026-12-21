@@ -1,7 +1,8 @@
-const CACHE = 'ritmo-web-v18-account-deletion';
+const CACHE = 'ritmo-web-v19-privacy';
 const FILES = ['./', './index.html', './app.css', './settings.css', './progress.css', './app.js',
   './native.js', './config.js', './firebase-client.js', './exercise-data.js', './i18n.js', './settings.js', './gym-core.js', './progress.js',
-  './manifest.json', './ritmo-icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
+  './manifest.json', './ritmo-icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png',
+  './privacidad.html', './eliminar-cuenta.html', './legal.css'];
 self.addEventListener('install', event => {
   const requests = FILES.map(file => new Request(new URL(file, self.registration.scope), { cache: 'reload' }));
   // Activate only after the new offline shell is complete, even if a tab is still open.

@@ -9,10 +9,13 @@ for(const directory of ['web','client','server','scripts','tests']) {
     if(result.status) { failures++; console.error(result.stderr); }
   }
 }
-const html=await readFile('web/index.html','utf8');
-for(const [,file] of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) {
-  if(file.startsWith('http')) continue;
-  await readFile(join('web',file)).catch(()=>{failures++;console.error('Falta '+file);});
+for(const name of ['index.html','privacidad.html','eliminar-cuenta.html']) {
+  const html=await readFile(join('web',name),'utf8');
+  for(const [,url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    if(url.startsWith('#') || /^[a-z]+:/i.test(url)) continue;
+    const file=url.split(/[?#]/,1)[0];
+    await readFile(join('web',file)).catch(()=>{failures++;console.error('Falta '+file+' enlazado desde '+name);});
+  }
 }
 if(failures) process.exitCode=1;
 else console.log('Sintaxis y recursos de la web correctos.');
