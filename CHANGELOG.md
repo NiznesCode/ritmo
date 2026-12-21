@@ -1,5 +1,9 @@
 # Historial de Ritmo
 
+## En pruebas · CSP estricta
+
+- Se activa la CSP estricta en OVH tras probar el registro, inicio de sesión y sincronización en navegador con Firebase Emulator y verificar la sincronización real con la política aplicada.
+
 ## En pruebas · Auditoría previa a la publicación
 
 - Se mejora el contraste del pie y se asocia el diálogo de edición con su título accesible.
