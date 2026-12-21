@@ -61,13 +61,32 @@ Ritmo는 일상에 필요한 세 가지 도구를 한 앱에 담았습니다. �
 
 | Formulario | Borrador basado en el código | Qué queda por confirmar |
 |---|---|---|
-| Seguridad de los datos | Si el usuario crea una cuenta, Firebase Authentication utiliza el correo, el alias de cuenta y el identificador de usuario para gestionarla. Cloud Firestore guarda las rutinas y registros de ejercicio que introduce el usuario para sincronizarlos. La cuenta y la sincronización son opcionales. Se usa HTTPS. La eliminación puede iniciarse en la app y en la web. | Clasificar el alias según las opciones exactas del formulario. Revisar identificadores, datos técnicos y configuración efectiva del SDK web de Firebase integrado por Capacitor. Confirmar las condiciones de proveedor de servicios antes de responder si hay datos compartidos. |
+| Seguridad de los datos | Declarar la recogida opcional de nombre, correo, ID de usuario e información de actividad física según el desglose de abajo. Las conexiones de la app con Firebase usan HTTPS. La eliminación puede iniciarse en la app y en la web. | Confirmar los datos técnicos del SDK web de Firebase y si se aplica la excepción de proveedor de servicios antes de responder sobre datos compartidos. |
 | Salud | «Actividad física» por las rutinas de movilidad y el registro de ejercicios, series, tiempos y cargas. | Revisar la declaración con la versión final. La app no diagnostica ni ofrece atención clínica. |
-| Publicidad | La compilación revisada no incluye anuncios ni integra un SDK publicitario. | Confirmar en la versión que se vaya a subir. |
+| Publicidad | Seleccionar **No, mi aplicación no contiene anuncios** para el AAB 1.0.2 (código 3). La revisión del paquete y sus integraciones no identificó anuncios ni un SDK publicitario. | Guardar la declaración en Play Console. |
 | Acceso a la app | Gimnasio, Despertar y Pomodoro funcionan en modo local. Para probar la sincronización hacen falta credenciales de una cuenta de revisión verificada, con una rutina ficticia. | Facilitar las credenciales por el canal privado de Play Console. Reservar la cuenta para revisión y evitar usarla en demostraciones de borrado definitivo. |
 | Clasificación y público | Describir los ejercicios, temporizadores y registro de entrenamientos según el cuestionario. | Confirmar los grupos de edad, países y precio antes de enviar. |
 
 [Seguridad de los datos](https://support.google.com/googleplay/android-developer/answer/10787469) · [Declaración de salud](https://support.google.com/googleplay/android-developer/answer/14738291) · [Acceso y contenido de la app](https://support.google.com/googleplay/android-developer/answer/9859455)
+
+### Seguridad de los datos de la versión 1.0.2
+
+| Tipo de dato de Play | Qué recoge Ritmo | Finalidad |
+|---|---|---|
+| Nombre | Alias visible que el usuario elige al crear su cuenta y que se guarda como `displayName`. | Gestión de cuentas. |
+| Dirección de correo electrónico | Correo asociado a la cuenta para acceso, verificación y recuperación. | Gestión de cuentas. |
+| IDs de usuario | Identificador de Firebase que vincula la cuenta a su copia de Gimnasio y al indicador técnico de cierre si se elimina. | Gestión de cuentas, funcionalidad de la aplicación y prevención de usos indebidos. |
+| Información de actividad física | Rutinas y sesiones de Gimnasio, con ejercicios, fechas, series, repeticiones, tiempos y cargas que introduce el usuario. | Funcionalidad de la aplicación. |
+
+Estos datos se recogen cuando el usuario decide activar la cuenta o sincronizar. El formulario puede declararlos como opcionales y de tratamiento no efímero. Los datos de Despertar y Pomodoro se guardan en el dispositivo. Para la pregunta sobre eliminación, usar la [página pública de eliminación de cuenta](https://ritmo.friendsinmotion.com/eliminar-cuenta.html). La página describe qué se borra y el indicador técnico que se conserva.
+
+El AAB integra Firebase Authentication y Firestore Lite mediante el SDK web en Capacitor. La documentación del SDK nativo de Firebase para Android no basta para completar las casillas de datos técnicos de esta app. Antes de enviar el formulario, confirmar el tratamiento de datos técnicos de autenticación y si cada transferencia a Firebase cumple la excepción de proveedor de servicios de Google Play. [Definiciones del formulario](https://support.google.com/googleplay/android-developer/answer/10787469) · [Privacidad y seguridad de Firebase](https://firebase.google.com/support/privacy)
+
+### Instrucciones para el equipo de revisión
+
+Texto para pegar en **Acceso a la aplicación** junto con una cuenta ficticia verificada. Las credenciales se facilitan únicamente en los campos privados de Play Console.
+
+> Gym, Wake Up and Pomodoro are available without signing in. To test Gym synchronization, open the Gym tab and tap “Sincronizar con correo”. Tap “Iniciar sesión” and enter the supplied test account credentials. The account email is already verified. Tap “Sincronizar ahora” to run a sync, then open “Mi cuenta” to see the last synchronization time.
 
 ## Revisión del paquete Android
 
