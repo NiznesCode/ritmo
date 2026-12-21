@@ -99,7 +99,8 @@ const groups = [
     ['limits','Comprobar cuotas de almacenamiento y sincronización en producción','done','Consulta de Firestore en Spark. 66 lecturas y 6 escrituras en el intervalo mostrado del 20 al 21 de diciembre. Repetir con más usuarios durante la beta.'],
     ['cost','Revisar gasto y avisos de cuota','review','Plan Spark confirmado y consumo revisado. Queda decidir los avisos antes de cambiar de plan o ampliar el uso.'],
     ['ddos','Confirmar protección frente a abuso y DDoS','review','App Check aún no está configurado. Queda revisar la cobertura de OVH y planificar el alta en ambas plataformas antes de exigirla.'],
-    ['retry','Revisar reintentos, concurrencia y consultas periódicas','done','Las pruebas verifican la pausa sin conexión, la espera creciente tras fallos temporales y que la sincronización manual sigue disponible. El ajuste web está preparado para OVH.'],
+    ['retry','Revisar reintentos, concurrencia y consultas periódicas','done','Las pruebas verifican la pausa sin conexión, la espera creciente y la sincronización manual. Se comprobó que OVH sirve los scripts actualizados y que la CSP permite Firebase.'],
+    ['sync-web-retries','Repetir una sincronización autenticada en OVH con los nuevos reintentos','review','Scripts y configuración de producción verificados. Las pruebas con cuentas ficticias se ejecutan en Firebase Emulator. Falta repetir con una sesión web de Ritmo en producción.'],
     ['keys','Revisar secretos, restricciones de la clave pública y dominios autorizados','review','El escaneo no detectó claves privadas. Cloud Console muestra 25 API permitidas. Falta revisar la lista y las restricciones por aplicación antes de modificarlas.'],
     ['beta','Retirar la beta antigua de GitHub Pages','done','Aviso verificado antes del cierre. Pages devuelve 404, el repositorio conserva el aviso y OVH sigue operativo.'],
     ['beta-firebase-domain','Quitar el dominio antiguo de Firebase Authentication','done','Verificado en la configuración pública de Firebase. El dominio antiguo ya no está autorizado y ritmo.friendsinmotion.com permanece.'],
@@ -136,7 +137,7 @@ const groups = [
     ['screenshots','Preparar capturas de las tres secciones','pending','Pendientes las capturas del paquete Android con datos ficticios.'],
     ['copy','Redactar descripción breve y completa','done','Textos preparados en FICHA-GOOGLE-PLAY.md.'],
     ['listing-languages','Preparar las traducciones de la ficha','done','Ficha en español, inglés, chino simplificado y coreano.'],
-    ['support','Configurar el correo de soporte en Play Console','review','Contacto actual. hello@friendsinmotion.com.'],
+    ['support','Configurar el correo de soporte en Play Console','ready','La ficha y la nueva compilación de Ritmo usan ritmo@friendsinmotion.com. Falta configurar el contacto en Play Console.'],
     ['market','Elegir categoría, países y precio','review'],
     ['urls','Añadir las URL de privacidad y eliminación a Play Console','pending'],
     ['age','Completar la clasificación por edades','pending'],
@@ -147,7 +148,7 @@ const groups = [
     ['reviewer','Facilitar una cuenta de prueba al equipo de revisión de Google','pending']
   ]],
   ['6. Pruebas cerradas y lanzamiento', [
-    ['developer','Completar el alta y la verificación de la cuenta de desarrollador','review','La cuenta de Google activa abre el formulario de alta en Play Console. Si ya hay otra cuenta de desarrollador, usarla para el lanzamiento.'],
+    ['developer','Comprobar el acceso y la verificación de la cuenta de desarrollador','review','El titular ya dispone de una cuenta de desarrollador asociada a otro correo. Usarla para revisar la verificación y el canal de pruebas aplicable.'],
     ['create-app','Crear Ritmo en Play Console','pending'],
     ['internal','Publicar una versión de prueba interna','pending'],
     ['closed','Organizar una prueba cerrada si corresponde','review','Confirmar en Play Console si exige 12 probadores durante 14 días consecutivos.'],

@@ -1,5 +1,9 @@
 # Historial de Ritmo
 
+## En pruebas · Contacto de Ritmo
+
+- El contacto de Ajustes, la política de privacidad y la ayuda para eliminar una cuenta usan ritmo@friendsinmotion.com.
+
 ## En pruebas · Reintentos de sincronización
 
 - La sincronización automática evita hacer peticiones cuando el navegador está sin conexión. Tras fallos temporales aumenta la espera entre reintentos, con un máximo de cinco minutos. La opción de sincronizar manualmente sigue disponible.

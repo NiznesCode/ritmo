@@ -1,6 +1,6 @@
 # Ritmo en Google Play
 
-Borrador de ficha y declaraciones para copiar en Play Console. La cuenta de Google consultada abre el alta de desarrollador. La ficha y las declaraciones siguen pendientes de envío.
+Borrador de ficha y declaraciones para copiar en Play Console. Ya hay una cuenta de desarrollador con otro correo. La ficha y las declaraciones siguen pendientes de envío desde esa cuenta.
 
 ## Ficha en español
 
@@ -18,7 +18,7 @@ Ritmo reúne en una sola app tres herramientas para tu día.
 Puedes usar Ritmo sin cuenta. Si creas una cuenta y verificas el correo, puedes sincronizar las rutinas y sesiones de Gimnasio entre Android y web. Despertar y Pomodoro guardan sus datos en el dispositivo.
 
 - **Categoría propuesta** · Salud y bienestar.
-- **Contacto** · hello@friendsinmotion.com.
+- **Correo de soporte público** · ritmo@friendsinmotion.com.
 - **Sitio web** · https://ritmo.friendsinmotion.com/
 - **Privacidad** · https://ritmo.friendsinmotion.com/privacidad.html
 - **Eliminación de cuenta** · https://ritmo.friendsinmotion.com/eliminar-cuenta.html
@@ -85,7 +85,7 @@ El paquete no contiene bibliotecas nativas. El manifiesto permite las copias del
 
 ## Orden de puesta en marcha
 
-1. Registrar y verificar la cuenta de desarrollador. La cuenta de Google consultada muestra el formulario de alta.
+1. Abrir Play Console con la cuenta de desarrollador existente. Comprobar la verificación y si ya hay una ficha de Ritmo. El correo público de soporte se configura por separado en los detalles de contacto de la ficha.
 2. Confirmar el responsable legal, la categoría, el público, los países y el precio. Incorporar privacidad y eliminación al apartado de contenido.
 3. Configurar Play App Signing, custodiar una clave de subida y firmar el AAB final.
 4. Crear el canal interno, repetir pruebas con el paquete distribuido por Play y preparar las capturas Android con datos ficticios.
